@@ -1,0 +1,46 @@
+[package]
+name = "telechargeur-youtube"
+version = "1.0.1"
+authors = ["Pascal FROMAGER"]
+description = "Portable Windows GUI for authorized YouTube video and audio downloads"
+license = "Apache-2.0"
+repository = "https://github.com/juristique-labs/youtube-portable"
+homepage = "https://www.juristique.org"
+readme = "README.md"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+[package.metadata.youtube-portable]
+rights-holder = "Pascal FROMAGER"
+brand = "Juristique®"
+organization = "Juristique Labs"
+organization-url = "https://github.com/juristique-labs"
+notice = """
+Copyright (c) 2026 Pascal FROMAGER
+Published under the Juristique® brand
+Developed within Juristique Labs
+Licensed under the Apache License, Version 2.0
+"""
+
+[dependencies]
+arboard = { version = "3.6", default-features = false }
+eframe = { version = "0.38", default-features = false, features = ["clipboard", "default_fonts", "glow"] }
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tempfile = "3"
+url = "2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Security", "Win32_Storage_FileSystem", "Win32_Networking_WinHttp",
+    "Win32_System_Com", "Win32_System_Diagnostics_ToolHelp", "Win32_System_JobObjects",
+    "Win32_System_Threading", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

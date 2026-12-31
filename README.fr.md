@@ -1,0 +1,66 @@
+# YouTube Portable
+
+[English](README.md) · [Contribuer](CONTRIBUTING.md#contribuer) · [Composants tiers](licences/COMPOSANTS.md#installation-fr)
+
+YouTube Portable 1.0.1 est une application Windows x64 en français qui permet d’enregistrer des vidéos YouTube individuelles dont le téléchargement est autorisé. Le projet est publié sous la marque [Juristique®](https://www.juristique.org) et développé au sein de [Juristique Labs](https://github.com/juristique-labs).
+
+Cette application indépendante et non officielle est développée sans affiliation avec YouTube ou Google et sans leur approbation. Réservez son usage aux contenus dont le téléchargement respecte les [conditions d’utilisation de YouTube](https://www.youtube.com/static?gl=FR&template=terms), le droit applicable et les autorisations des titulaires des droits. L’accès public à une vidéo ne suffit pas à autoriser son téléchargement.
+
+## Fonctionnalités
+
+- Collez une adresse et consultez le titre, la miniature et la durée. Choisissez une résolution disponible entre 480p et 4K.
+- Téléchargez en MP4 ou WebM, extrayez le son en MP3 ou encodez en H.264 et AAC pour DaVinci Resolve Studio.
+- Suivez la progression, le débit et le temps restant pour le flux en cours. Vous pouvez annuler le traitement.
+- Choisissez le dossier de destination, mémorisez vos préférences et mettez à jour yt-dlp à la demande avec contrôle SHA-256.
+
+## Compiler sous Windows
+
+La première publication contient les sources. La compilation produit l’application Rust. Les quatre outils nécessaires à son exécution se téléchargent séparément. Prévoyez Windows 10 ou 11 x64, un pilote graphique prenant en charge OpenGL, un dossier accessible en écriture et une connexion Internet pour les opérations en ligne.
+
+1. Installez [Rust avec rustup](https://rustup.rs/) et téléchargez [LLVM-MinGW UCRT x86_64](https://github.com/mstorsjo/llvm-mingw/releases/tag/20261202). Extrayez LLVM-MinGW dans un chemin sans accents, puis ajoutez son sous-dossier `bin` au `PATH` de la session.
+2. Ouvrez PowerShell à la racine du dépôt, dans le dossier contenant `Cargo.toml`. Le fichier `rust-toolchain.toml` sélectionne Rust 1.100.1 et la cible Windows GNU LLVM. Cargo récupère les dépendances lors de la première compilation.
+3. Compilez et lancez les tests locaux.
+
+```powershell
+$target = 'x86_64-pc-windows-gnullvm'
+rustup target add $target
+$env:CARGO_TARGET_X86_64_PC_WINDOWS_GNULLVM_LINKER = (Get-Command x86_64-w64-mingw32-clang.exe).Source
+cargo build --release --locked --target $target
+cargo test --locked --target $target
+```
+
+4. Dans `target\x86_64-pc-windows-gnullvm\release`, créez un sous-dossier `outils`. Suivez la [procédure d’installation et de vérification](licences/COMPOSANTS.md#installation-fr) pour obtenir cette organisation.
+
+```text
+telechargeur-youtube.exe
+outils/
+    yt-dlp.exe
+    ffmpeg.exe
+    ffprobe.exe
+    deno.exe
+```
+
+Pour déplacer l’application, conservez le dossier `outils` à côté de l’exécutable. L’interface Rust lance ces programmes directement. Le binaire autonome de yt-dlp embarque son interpréteur Python. Deno assure l’exécution JavaScript. L’utilisation est possible sans droits administrateur et sans installation système de Python.
+
+## Utilisation
+
+1. Ouvrez `telechargeur-youtube.exe`. Collez une adresse avec **Ctrl+V**, **Maj+Inser**, le menu **Coller** du clic droit dans le champ ou le bouton **Coller**. Cliquez sur **Analyser**.
+2. Choisissez le format puis une résolution active. Les choix dépendent des flux disponibles pour cette vidéo. Pour une vidéo verticale, la résolution correspond au côté court. Le MP4 et le WebM assemblent les flux sans réencodage vidéo. Le profil **DaVinci Resolve Studio** réencode en H.264 8 bits 4:2:0 et AAC. **MP3** extrait le son seul.
+3. Le dossier proposé est le **Bureau Windows**. Cliquez sur **Choisir…** pour le modifier, puis sur **Télécharger** pour démarrer. Les noms en double reçoivent un suffixe. **Annuler** interrompt le traitement et nettoie le dossier temporaire.
+
+Les préférences de dossier, de format et de résolution sont conservées dans `preferences.json` à côté de l’exécutable. L’analyse transmet l’identifiant de la vidéo à YouTube pour récupérer ses caractéristiques et sa miniature. **Mettre à jour yt-dlp** consulte GitHub et compare le SHA-256 de l’exécutable à la liste publiée par son éditeur avant remplacement. Les autres composants se mettent à jour manuellement. Les playlists, les directs en cours et les vidéos exigeant une connexion sortent du périmètre pris en charge.
+
+## Tests et contributions
+
+Les tests par défaut s’exécutent localement. Trois tests facultatifs nécessitent des outils externes ou un accès au réseau. Le [guide de contribution](CONTRIBUTING.md#contribuer) décrit leurs conditions, le signalement des anomalies, les contrôles de qualité et la proposition de modifications.
+
+## Licence
+
+```text
+Copyright (c) 2026 Pascal FROMAGER
+Published under the Juristique® brand
+Developed within Juristique Labs
+Licensed under the Apache License, Version 2.0
+```
+
+Pascal FROMAGER est titulaire en nom propre des droits sur le code original du projet, publié sous [licence Apache 2.0](LICENSE). Les composants tiers conservent leurs licences et leurs mentions de copyright respectives. Consultez [NOTICE](NOTICE), les [notices Rust](licences/RUST-DEPENDENCIES.txt) et la [documentation des composants](licences/COMPOSANTS.md).
