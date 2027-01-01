@@ -1,6 +1,6 @@
 [package]
 name = "telechargeur-youtube"
-version = "1.0.4"
+version = "1.0.5"
 authors = ["Pascal FROMAGER"]
 description = "Portable Windows GUI for authorized YouTube video and audio downloads"
 license = "Apache-2.0"

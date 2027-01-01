@@ -1,4 +1,4 @@
-# Security · YouTube Portable 1.0.4
+# Security · YouTube Portable 1.0.5
 
 Report suspected vulnerabilities privately through GitHub’s **Report a vulnerability** option if available. Otherwise request a private channel from the maintainer without disclosing exploit details. Include the application version, Windows version, affected component and minimal reproduction. Remove personal URLs, cookies, paths, tokens and identifying screenshots.
 

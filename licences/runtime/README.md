@@ -1,4 +1,4 @@
-# YouTube Portable 1.0.4 — Attribution / Notices
+# YouTube Portable 1.0.5 — Attribution / Notices
 
 The original download glyph for this candidate is defined by packaging/icon.ps1.
 The rounded tile, arrow and bar are constructed from coordinates using Windows
@@ -17,7 +17,7 @@ La marque et le nom du projet restent distincts des licences du code.
 - LLVM-MinGW 20261202 UCRT x86_64. LLVM.txt comes from the toolchain LICENSE.TXT.
   The compiler itself is excluded. Includes the LLVM exceptions.
 - MinGW-w64 upstream notices retrieved from https://github.com/mingw-w64/mingw-w64
-  (master). MinGW.txt = COPYING. The two COPYING.* directories supply the
+  (44440eafbd82db5accf0d0adb7ae07caf405a816). MinGW.txt = COPYING. The two COPYING.* directories supply the
   respective text files. DISCLAIMER and DISCLAIMER.PD are retained with .txt suffix.
   Inclusion is conservative and does not imply use of every listed object.
 - NSIS: ../NSIS-COPYING.txt. External components: ../COMPOSANTS.md.

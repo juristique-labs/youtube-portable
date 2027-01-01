@@ -2,7 +2,7 @@
 
 [Lire en français](README.fr.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [Contributing](CONTRIBUTING.md) · [Third-party components](licences/COMPOSANTS.md)
 
-YouTube Portable 1.0.4 is a Windows x64 desktop application for saving individual YouTube videos you are authorized to download. The interface is available in French, English, Spanish and Simplified Chinese. Published under the [Juristique®](https://www.juristique.org) brand and developed within [Juristique Labs](https://github.com/juristique-labs).
+YouTube Portable 1.0.5 is a Windows x64 desktop application for saving individual YouTube videos you are authorized to download. The interface is available in French, English, Spanish and Simplified Chinese. Published under the [Juristique®](https://www.juristique.org) brand and developed within [Juristique Labs](https://github.com/juristique-labs).
 
 This is an independent, unofficial project with no affiliation with or endorsement by YouTube or Google. Download content only when permitted by the [YouTube Terms of Service](https://www.youtube.com/static?template=terms), applicable law and the rights you hold or have obtained. Public access to a video alone does not grant permission to download it.
 
@@ -12,8 +12,8 @@ This is an independent, unofficial project with no affiliation with or endorseme
 
 When the following two downloads are offered, pick one. Both Windows packages exclude yt-dlp, FFmpeg, FFprobe and Deno. **Code → Download ZIP** gives you the source code.
 
-- **Recommended installer** — run `YouTube-Portable-1.0.4-Setup-x64.exe`. Pick your language and optionally create a desktop shortcut. Open **YouTube Portable** from Start. To upgrade, close the app and run the new installer. It keeps your settings. To uninstall, use Windows Settings → Apps.
-- **Portable ZIP** — right-click `YouTube-Portable-1.0.4-Portable-x64.zip`, choose **Extract All** and open `YouTube-Portable.exe`. Keep the entire folder together, including `outils`, when moving it.
+- **Recommended installer** — run `YouTube-Portable-1.0.5-Setup-x64.exe`. Pick your language and optionally create a desktop shortcut. Open **YouTube Portable** from Start. To upgrade, close the app and run the new installer. It keeps your settings. To uninstall, use Windows Settings → Apps.
+- **Portable ZIP** — right-click `YouTube-Portable-1.0.5-Portable-x64.zip`, choose **Extract All** and open `YouTube-Portable.exe`. Keep the entire folder together, including `outils`, when moving it.
 
 ## First launch
 

@@ -1099,7 +1099,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "outils 1.0.4 hors ligne"]
+    #[ignore = "outils 1.0.5 hors ligne"]
     fn cancellation_and_offline_install() {
         let worker = smoke_worker();
         let directory = TempDir::new().unwrap();

@@ -1,6 +1,6 @@
 # Third-party components / Composants tiers
 
-**YouTube Portable 1.0.4** · [English](../README.md) · [Français](../README.fr.md)
+**YouTube Portable 1.0.5** · [English](../README.md) · [Français](../README.fr.md)
 
 ## Installation
 
@@ -41,7 +41,7 @@ The Rust notices reflect the selected Windows target and the scope in `about.tom
 Les notices Rust couvrent la cible Windows et le périmètre défini dans `about.toml`. Avant une diffusion binaire, contrôlez également les dépendances de compilation, les autres cibles éventuelles et les licences des ressources ajoutées ou modifiées.
 
 
-## Windows 1.0.4 · Windows package notices / Mentions des paquets
+## Windows 1.0.5 · Windows package notices / Mentions des paquets
 
 - Noto Sans CJK SC Regular, unmodified / sans modification. [Noto CJK](https://github.com/notofonts/noto-cjk/tree/main/Sans/OTF/SimplifiedChinese) · [SIL OFL 1.1](fonts/Noto-CJK-OFL.txt). SHA-256 `2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b`.
 - [NSIS 3.11](https://nsis.sourceforge.io/License), zlib/libpng installer with zlib compression. Licence incluse dans les distributions Windows : NSIS-COPYING.txt.

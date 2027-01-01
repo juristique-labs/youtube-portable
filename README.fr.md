@@ -2,7 +2,7 @@
 
 [English](README.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [Contribuer](CONTRIBUTING.md#contribuer) · [Composants tiers](licences/COMPOSANTS.md#installation-fr)
 
-YouTube Portable 1.0.4 est une application Windows x64 en français, anglais, espagnol et chinois simplifié qui permet d’enregistrer des vidéos YouTube individuelles dont le téléchargement est autorisé. Le projet est publié sous la marque [Juristique®](https://www.juristique.org) et développé au sein de [Juristique Labs](https://github.com/juristique-labs).
+YouTube Portable 1.0.5 est une application Windows x64 en français, anglais, espagnol et chinois simplifié qui permet d’enregistrer des vidéos YouTube individuelles dont le téléchargement est autorisé. Le projet est publié sous la marque [Juristique®](https://www.juristique.org) et développé au sein de [Juristique Labs](https://github.com/juristique-labs).
 
 Cette application indépendante et non officielle est développée sans affiliation avec YouTube ou Google et sans leur approbation. Réservez son usage aux contenus dont le téléchargement respecte les [conditions d’utilisation de YouTube](https://www.youtube.com/static?gl=FR&template=terms), le droit applicable et les autorisations des titulaires des droits. L’accès public à une vidéo ne suffit pas à autoriser son téléchargement.
 
@@ -12,8 +12,8 @@ Cette application indépendante et non officielle est développée sans affiliat
 
 Si la version propose les deux fichiers ci-dessous, choisissez-en un seul. Les paquets Windows excluent yt-dlp, FFmpeg, FFprobe et Deno. Le ZIP **Code → Download ZIP** contient les sources.
 
-- **Installation recommandée** — ouvrez `YouTube-Portable-1.0.4-Setup-x64.exe`. Choisissez la langue et, si vous le souhaitez, le raccourci Bureau. Lancez **YouTube Portable** depuis Démarrer. Pour une mise à jour, fermez le logiciel et relancez l’installateur. Les préférences sont conservées. Pour le retirer, utilisez les paramètres Applications de Windows.
-- **Version portable** — faites un clic droit sur `YouTube-Portable-1.0.4-Portable-x64.zip` et choisissez **Extraire tout**. Ouvrez ensuite `YouTube-Portable.exe`. Déplacez le dossier entier, y compris `outils`, si vous changez d’emplacement.
+- **Installation recommandée** — ouvrez `YouTube-Portable-1.0.5-Setup-x64.exe`. Choisissez la langue et, si vous le souhaitez, le raccourci Bureau. Lancez **YouTube Portable** depuis Démarrer. Pour une mise à jour, fermez le logiciel et relancez l’installateur. Les préférences sont conservées. Pour le retirer, utilisez les paramètres Applications de Windows.
+- **Version portable** — faites un clic droit sur `YouTube-Portable-1.0.5-Portable-x64.zip` et choisissez **Extraire tout**. Ouvrez ensuite `YouTube-Portable.exe`. Déplacez le dossier entier, y compris `outils`, si vous changez d’emplacement.
 
 ## Premier lancement
 

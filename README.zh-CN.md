@@ -1,4 +1,4 @@
-# YouTube Portable 1.0.4
+# YouTube Portable 1.0.5
 
 [English](README.md) · [Français](README.fr.md) · [Español](README.es.md)
 

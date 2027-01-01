@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.0.5
+
+- Nouvelle icône reproductible pour le programme d’installation et les raccourcis Windows.
+- Notices de la bibliothèque standard Rust, LLVM et MinGW-w64 dans les deux distributions.
+- Tests complémentaires de transfert incomplet, restauration et nouvelle installation hors ligne.
+- Conservation du catalogue qualifié de la 1.0.4 et de son tag local.
+
 ## 1.0.4
 
 - Retrait de yt-dlp, FFmpeg, FFprobe et Deno des deux paquets Windows.

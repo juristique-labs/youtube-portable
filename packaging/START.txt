@@ -1,4 +1,4 @@
-YouTube Portable 1.0.4 • Windows 10/11 x64
+YouTube Portable 1.0.5 • Windows 10/11 x64
 
 FR — Extrayez tout le ZIP puis lancez YouTube-Portable.exe. Aucun outil tiers n’est fourni. Au premier lancement, autorisez le téléchargement depuis les éditeurs ou sélectionnez un dossier local contenant les fichiers officiels. Gardez le dossier outils à côté du programme. Le sélecteur de langue est en haut à droite. Téléchargez uniquement les vidéos autorisées.
 EN — Extract the complete ZIP before opening YouTube-Portable.exe. Third-party tools are not bundled. At first launch, approve the direct downloads from the vendors or select a local folder with the official files. Keep the outils folder beside the application. Select your language at the top right. Save only videos you have permission to download.
