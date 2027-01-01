@@ -1,22 +1,12 @@
 # Third-party components / Composants tiers
 
-**YouTube Portable 1.0.3** · [English](../README.md) · [Français](../README.fr.md)
+**YouTube Portable 1.0.4** · [English](../README.md) · [Français](../README.fr.md)
 
 ## Installation
 
-The source ZIP requires a separate installation of these four tools. Both Windows packages include them. The links point to the distributors of the versions used for verification. Check the SHA-256 of each download **before extracting or running it**. Each archive hash covers the original ZIP.
+The Windows installer and portable ZIP both omit all four tools. Select the component installation button to retrieve the following files from the vendors. To work offline, select a local folder containing the three original downloads listed below or all four extracted executables. Use a writable directory and a regular Windows account. The application checks each component against its embedded manifest. A separate local copy of components.json documents these checks.
 
-1. Choose a writable folder for the program. Create `outils` beside `telechargeur-youtube.exe`.
-2. Copy `yt-dlp.exe` there. Extract `ffmpeg.exe` and `ffprobe.exe` from the **bin** directory in the Gyan Essentials ZIP and `deno.exe` from the Deno ZIP into the same `outils` folder.
-3. Keep the four files at that level. Remove extra parent folders when extracting. Run the application as a regular user.
-
-## Installation FR
-
-Le ZIP source nécessite l’installation séparée des outils. Les deux distributions Windows les incluent. Les liens correspondent aux versions de référence contrôlées. Vérifiez le SHA-256 de chaque téléchargement **avant l’extraction ou l’exécution**. Pour une archive, l’empreinte porte sur le ZIP d’origine.
-
-1. Choisissez un dossier accessible en écriture et créez `outils` à côté de `telechargeur-youtube.exe`.
-2. Copiez-y `yt-dlp.exe`. Extrayez `ffmpeg.exe` et `ffprobe.exe` du dossier **bin** de Gyan Essentials, puis `deno.exe` du ZIP de Deno. Placez les quatre fichiers directement dans `outils`.
-3. Ouvrez l’application avec votre compte Windows habituel.
+Les deux paquets Windows excluent les quatre outils. Cliquez sur « Télécharger et installer les composants » pour les obtenir auprès de leurs distributeurs. Hors connexion, choisissez un dossier contenant les trois téléchargements d’origine ci-dessous ou les quatre exécutables extraits. Utilisez un dossier accessible en écriture et un compte Windows ordinaire. Le manifeste intégré fixe les empreintes des fichiers et des exécutables. Le fichier components.json en donne une copie consultable.
 
 | Component / Composant | Download / Téléchargement | SHA-256 |
 | --- | --- | --- |
@@ -24,9 +14,9 @@ Le ZIP source nécessite l’installation séparée des outils. Les deux distrib
 | FFmpeg + FFprobe 9.1 | [Gyan Essentials x64 ZIP](https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip) | `b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd` |
 | Deno 2.9.8 | [Deno Windows x64 ZIP](https://github.com/denoland/deno/releases/download/v2.9.8/deno-x86_64-pc-windows-msvc.zip) | `cba84b26e0df5ae7f74fc66b86a95b866872a86292ebd84fa1e959927edd93bf` |
 
-From the folder containing the downloads, compare the output to the table. If it differs, obtain the correct artifact from the publisher. For newer releases use the checksum for the exact release and asset.
+From the folder containing the downloads, compare the output to the table. If it differs, obtain the correct artifact from the publisher. Only use versions accepted by the application.
 
-Depuis le dossier des téléchargements, comparez le résultat avec le tableau. En cas d’écart, récupérez le fichier correspondant chez l’éditeur. Pour une version plus récente, consultez l’empreinte du fichier et de la version concernés.
+Depuis le dossier des téléchargements, comparez le résultat avec le tableau. En cas d’écart, récupérez le fichier correspondant chez l’éditeur. Utilisez uniquement les versions acceptées par le programme.
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath .\yt-dlp.exe, .\ffmpeg-9.1-essentials_build.zip, .\deno-x86_64-pc-windows-msvc.zip
@@ -51,10 +41,14 @@ The Rust notices reflect the selected Windows target and the scope in `about.tom
 Les notices Rust couvrent la cible Windows et le périmètre défini dans `about.toml`. Avant une diffusion binaire, contrôlez également les dépendances de compilation, les autres cibles éventuelles et les licences des ressources ajoutées ou modifiées.
 
 
-## Windows 1.0.3 · Private validation / Validation privée
+## Windows 1.0.4 · Windows package notices / Mentions des paquets
 
 - Noto Sans CJK SC Regular, unmodified / sans modification. [Noto CJK](https://github.com/notofonts/noto-cjk/tree/main/Sans/OTF/SimplifiedChinese) · [SIL OFL 1.1](fonts/Noto-CJK-OFL.txt). SHA-256 `2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b`.
 - [NSIS 3.11](https://nsis.sourceforge.io/License), zlib/libpng installer with zlib compression. Licence incluse dans les distributions Windows : NSIS-COPYING.txt.
-- FFmpeg and FFprobe use the same GPLv3 build. The Windows yt-dlp executable includes GPLv3+ components. Deno uses MIT and incorporates V8 and third-party code. See the accompanying notices. [GPLv3 §6](https://www.gnu.org/licenses/gpl-3.0.html#section6).
-- Usage local de validation. Avant de mettre les binaires en ligne, fournir l’accès aux sources correspondantes complètes, y compris les bibliothèques liées et les scripts de construction. Les seuls liens vers les projets ne garantissent pas cette correspondance.
-- Local testing only. Before public redistribution, provide access to complete corresponding source including linked libraries and build scripts. The links above alone do not establish completeness.
+- yt-dlp public RSA verification key / clé publique RSA de vérification, format BCRYPT_RSAPUBLIC_BLOB, [yt-dlp public key](https://github.com/yt-dlp/yt-dlp/blob/master/public.key). This key authenticates checksum lists. Elle authentifie les listes de sommes de contrôle.
+- The four tools run independently by command line and exchange files and standard streams with the application. No tool code is linked into the GUI. A copy of the complete installed folder could redistribute these tools. Share only the original installer or portable ZIP.
+- Les quatre outils communiquent avec l’application par ligne de commande, fichiers et flux standard. Aucun de ces outils n’est lié au binaire Rust. Une copie du dossier après installation peut redistribuer ces outils. Partagez uniquement les paquets d’origine.
+
+Use only material you are allowed to download and comply with the YouTube terms. This independent project is unaffiliated with YouTube and Google.
+
+Respectez les conditions de YouTube et les droits des titulaires des contenus. Ce projet indépendant, sans affiliation avec YouTube ou Google, est réservé aux téléchargements autorisés.

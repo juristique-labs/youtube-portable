@@ -5,7 +5,9 @@ use crate::language::{Language, tr};
 use crate::model::{MediaFormat, Output, Preferences, Selection, Video, VideoId};
 use crate::windows::{self, Job};
 use eframe::egui::ColorImage;
-use sha2::{Digest, Sha256};
+#[path = "components.rs"]
+pub mod deps;
+use deps::{Mode, State};
 use std::collections::BTreeMap;
 use std::io::{self, BufRead, BufReader, Cursor, Read};
 use std::os::windows::process::CommandExt;
@@ -24,12 +26,11 @@ use windows_sys::Win32::System::Threading::{CREATE_NO_WINDOW, CREATE_SUSPENDED};
 type Result<T> = std::result::Result<T, String>;
 
 const MAX_LINE: u64 = 16 * 1024 * 1024;
-const RELEASE_PATH: &str = "/yt-dlp/yt-dlp/releases/latest/download/";
 
 pub enum Outcome {
     Video(Video, Option<ColorImage>),
     Saved(PathBuf),
-    Updated(bool),
+    Checked([State; 4]),
 }
 
 #[derive(Clone, Debug, Default)]
@@ -40,6 +41,8 @@ pub struct Progress {
 }
 
 pub enum Event {
+    Current(usize),
+    Checked([State; 4]),
     Phase(&'static str),
     Progress(Progress),
     Warning(String),
@@ -56,7 +59,7 @@ pub enum Task {
         selection: Selection,
         destination: PathBuf,
     },
-    Update,
+    Manage(Mode),
 }
 
 pub struct Operation {
@@ -88,10 +91,12 @@ impl Tools {
         Ok(Self { portable, folder })
     }
 
+    #[cfg(test)]
     pub fn missing(&self) -> Vec<&'static str> {
-        ["yt-dlp.exe", "ffmpeg.exe", "ffprobe.exe", "deno.exe"]
-            .into_iter()
-            .filter(|file| !self.folder.join(file).is_file())
+        deps::catalog()
+            .iter()
+            .filter(|t| !self.folder.join(&t.file).is_file())
+            .map(|t| t.file.as_str())
             .collect()
     }
 
@@ -188,6 +193,12 @@ impl Tools {
 
 fn component(binary: &Path, directory: &Path) -> Command {
     let mut command = Command::new(binary);
+    // Do not search arbitrary folders for secondary executables.
+    if let Some(parent) = binary.parent() {
+        let path =
+            std::env::join_paths([parent, windows::system_folder().as_path()]).unwrap_or_default();
+        command.env("PATH", path);
+    }
     command
         .current_dir(directory)
         .creation_flags(CREATE_NO_WINDOW | CREATE_SUSPENDED)
@@ -281,6 +292,21 @@ impl Worker {
 
     fn run(&self, task: Task) -> Result<Outcome> {
         self.check_cancel()?;
+        if let Task::Manage(mode) = task {
+            return deps::configure(self, mode);
+        }
+        let _guards = deps::guard_all(self).map_err(|_| {
+            self.emit(Event::Checked([State::Pending; 4]));
+            self.check_cancel().err().unwrap_or_else(|| {
+                tr(
+                    "Contrôle des composants requis.",
+                    "Component verification required.",
+                    "Verifica los componentes.",
+                    "需要验证组件。",
+                )
+                .into()
+            })
+        })?;
         match task {
             Task::Probe(id) => self.probe(&id),
             Task::Download {
@@ -291,7 +317,7 @@ impl Worker {
                 selection,
                 destination,
             } => self.download(&id, &title, duration, output, selection, &destination),
-            Task::Update => self.update(),
+            Task::Manage(_) => unreachable!(),
         }
     }
 
@@ -519,130 +545,6 @@ impl Worker {
         Ok(Outcome::Saved(path))
         })
     }
-
-    fn update(&self) -> Result<Outcome> {
-        self.emit(Event::Phase(tr(
-            "Vérification de la version officielle de yt-dlp…",
-            "Checking the official yt-dlp release…",
-            "Comprobando la versión oficial de yt-dlp…",
-            "正在检查 yt-dlp 官方版本…",
-        )));
-        let mut checksums = Vec::new();
-        windows::https_get(
-            "github.com",
-            &format!("{RELEASE_PATH}SHA2-256SUMS"),
-            true,
-            64 * 1024,
-            &self.cancel,
-            &mut checksums,
-        )
-        .map_err(|error| self.network_error(error))?;
-        let expected = official_checksum(&checksums).ok_or(tr(
-            "L’empreinte officielle de yt-dlp.exe est introuvable ou invalide.",
-            "The official yt-dlp.exe checksum is missing or invalid.",
-            "Falta la suma de comprobación oficial de yt-dlp.exe o no es válida.",
-            "yt-dlp.exe 官方校验值缺失或无效。",
-        ))?;
-        let target = self.tools.folder.join("yt-dlp.exe");
-        if fs::File::open(&target)
-            .ok()
-            .and_then(|mut file| digest_file(&mut file).ok())
-            .is_some_and(|digest| digest == expected)
-        {
-            self.check_cancel()?;
-            return Ok(Outcome::Updated(false));
-        }
-        self.emit(Event::Phase(tr(
-            "Téléchargement et vérification de yt-dlp…",
-            "Downloading and verifying yt-dlp…",
-            "Descargando y verificando yt-dlp…",
-            "正在下载并验证 yt-dlp…",
-        )));
-        let mut file = NamedTempFile::new_in(&self.tools.folder).map_err(|error| {
-            format!(
-                "{} ({error}).",
-                tr(
-                    "Dossier des outils inaccessible en écriture",
-                    "Cannot write to the tools folder",
-                    "No se puede escribir en la carpeta de herramientas",
-                    "无法写入工具文件夹"
-                )
-            )
-        })?;
-        windows::https_get(
-            "github.com",
-            &format!("{RELEASE_PATH}yt-dlp.exe"),
-            true,
-            96 * 1024 * 1024,
-            &self.cancel,
-            &mut file,
-        )
-        .map_err(|error| self.network_error(error))?;
-        file.as_file().sync_all().map_err(|error| {
-            format!(
-                "{} ({error}).",
-                tr(
-                    "Impossible d’enregistrer la mise à jour",
-                    "Cannot save the update",
-                    "No se puede guardar la actualización",
-                    "无法保存更新"
-                )
-            )
-        })?;
-        let mut read = file.reopen().map_err(|error| {
-            format!(
-                "{} ({error}).",
-                tr(
-                    "Impossible de relire la mise à jour",
-                    "Cannot read back the update",
-                    "No se puede volver a leer la actualización",
-                    "无法重新读取更新"
-                )
-            )
-        })?;
-        let digest = digest_file(&mut read).map_err(|error| {
-            format!(
-                "{} ({error}).",
-                tr(
-                    "Impossible de vérifier l’empreinte",
-                    "Cannot verify the checksum",
-                    "No se puede verificar la suma de comprobación",
-                    "无法验证校验值"
-                )
-            )
-        })?;
-        drop(read);
-        if digest != expected {
-            return Err(tr("L’empreinte SHA-256 du téléchargement diffère de l’empreinte officielle. Mise à jour abandonnée.", "SHA-256 mismatch with the official download. Update aborted.", "El SHA-256 no coincide con el oficial. Actualización interrumpida.", "SHA-256 与官方校验值不符，更新已中止。").into());
-        }
-        self.check_cancel()?;
-        windows::move_file(file.into_temp_path().as_ref(), &target, true).map_err(|error| {
-            format!(
-                "{} ({error}).",
-                tr(
-                    "Impossible de remplacer yt-dlp. Fermez les autres instances de l’application",
-                    "Cannot replace yt-dlp. Close any other running instances",
-                    "No se puede sustituir yt-dlp. Cierra las demás instancias",
-                    "无法替换 yt-dlp，请关闭其他运行中的实例"
-                )
-            )
-        })?;
-        Ok(Outcome::Updated(true))
-    }
-
-    fn network_error(&self, error: io::Error) -> String {
-        self.check_cancel().err().unwrap_or_else(|| {
-            format!(
-                "{} ({error}).",
-                tr(
-                    "Impossible de joindre les publications officielles de yt-dlp",
-                    "Cannot reach the official yt-dlp releases",
-                    "No se puede acceder a las versiones oficiales de yt-dlp",
-                    "无法访问 yt-dlp 官方发布页"
-                )
-            )
-        })
-    }
 }
 
 fn thumbnail(id: &VideoId, cancel: &AtomicBool) -> io::Result<ColorImage> {
@@ -666,25 +568,6 @@ fn thumbnail(id: &VideoId, cancel: &AtomicBool) -> io::Result<ColorImage> {
         [rgba.width() as usize, rgba.height() as usize],
         rgba.as_raw(),
     ))
-}
-
-fn official_checksum(data: &[u8]) -> Option<String> {
-    let text = std::str::from_utf8(data).ok()?;
-    let mut matches = text.lines().filter_map(|line| {
-        let (hash, name) = line.split_once(char::is_whitespace)?;
-        (name.trim_start().trim_start_matches('*') == "yt-dlp.exe").then_some(hash)
-    });
-    let hash = matches.next()?;
-    (hash.len() == 64
-        && hash.bytes().all(|byte| byte.is_ascii_hexdigit())
-        && matches.next().is_none())
-    .then(|| hash.to_ascii_lowercase())
-}
-
-fn digest_file(reader: &mut impl Read) -> io::Result<String> {
-    let mut digest = Sha256::new();
-    io::copy(reader, &mut digest)?;
-    Ok(format!("{:x}", digest.finalize()))
 }
 
 fn number(input: &str) -> Option<f64> {
@@ -1038,26 +921,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn only_a_unique_exact_official_checksum_is_accepted() {
-        let hash = "F1".repeat(32);
-        assert_eq!(
-            official_checksum(format!("{hash}  yt-dlp.exe\n{hash}  yt-dlp_arm64.exe\n").as_bytes()),
-            Some(hash.to_ascii_lowercase())
-        );
-        for data in [
-            format!("{hash}  yt-dlp.exe.bak"),
-            format!("{hash}  yt-dlp.exe\n{hash}  yt-dlp.exe"),
-            "bad *yt-dlp.exe".to_owned(),
-        ] {
-            assert!(official_checksum(data.as_bytes()).is_none());
-        }
-        assert_eq!(
-            digest_file(&mut b"abc".as_slice()).unwrap(),
-            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
-        );
-    }
-
-    #[test]
     fn filenames_and_conflicts_are_safe_on_windows() {
         let directory = TempDir::new().unwrap();
         let id = VideoId::parse("https://youtu.be/aB_-0123456").unwrap();
@@ -1236,8 +1099,8 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "utilise FFmpeg portable et la publication stable officielle sur GitHub"]
-    fn cancellation_and_official_update() {
+    #[ignore = "outils 1.0.4 hors ligne"]
+    fn cancellation_and_offline_install() {
         let worker = smoke_worker();
         let directory = TempDir::new().unwrap();
         let folder = directory.path().join("outils");
@@ -1251,11 +1114,16 @@ mod tests {
             sender: worker.sender.clone(),
             context: worker.context.clone(),
         };
-        let target = copied.tools.folder.join("yt-dlp.exe");
-        fs::write(&target, b"ancien binaire de test").unwrap();
-        assert!(matches!(copied.update().unwrap(), Outcome::Updated(true)));
-        assert!(matches!(copied.update().unwrap(), Outcome::Updated(false)));
-        assert_eq!(fs::read_dir(&copied.tools.folder).unwrap().count(), 1);
+        let status = deps::configure(&copied, Mode::Local(worker.tools.folder.clone())).unwrap();
+        assert!(matches!(
+            status,
+            Outcome::Checked([
+                State::Verified,
+                State::Verified,
+                State::Verified,
+                State::Verified
+            ])
+        ));
         let mut ffmpeg = component(&worker.tools.folder.join("ffmpeg.exe"), directory.path());
         ffmpeg.args([
             "-nostdin",

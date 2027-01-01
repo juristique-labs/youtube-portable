@@ -234,6 +234,88 @@ impl Drop for HttpHandle {
     }
 }
 
+pub fn system_folder() -> PathBuf {
+    let mut buf = [0u16; MAX_PATH as usize];
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn GetSystemDirectoryW(buf: *mut u16, len: u32) -> u32;
+    }
+    // SAFETY: the length is the number of writable UTF-16 code units.
+    let len = unsafe { GetSystemDirectoryW(buf.as_mut_ptr(), buf.len() as u32) } as usize;
+    assert!(len > 0 && len < buf.len());
+    PathBuf::from(std::ffi::OsString::from_wide(&buf[..len]))
+}
+pub fn trusted_signature(path: &Path) -> io::Result<()> {
+    use windows_sys::Win32::Security::WinTrust::*;
+    let path = wide(path);
+    let mut file = WINTRUST_FILE_INFO {
+        cbStruct: size_of::<WINTRUST_FILE_INFO>() as u32,
+        pcwszFilePath: path.as_ptr(),
+        ..Default::default()
+    };
+    let mut trust = WINTRUST_DATA {
+        cbStruct: size_of::<WINTRUST_DATA>() as u32,
+        dwUIChoice: WTD_UI_NONE,
+        dwUnionChoice: WTD_CHOICE_FILE,
+        Anonymous: WINTRUST_DATA_0 { pFile: &mut file },
+        dwProvFlags: WTD_CACHE_ONLY_URL_RETRIEVAL | WTD_REVOCATION_CHECK_NONE,
+        ..Default::default()
+    };
+    let mut action = WINTRUST_ACTION_GENERIC_VERIFY_V2;
+    // SAFETY: path, file and trust live for the duration of this synchronous call.
+    if unsafe {
+        WinVerifyTrust(
+            INVALID_HANDLE_VALUE,
+            &mut action,
+            (&mut trust as *mut WINTRUST_DATA).cast(),
+        )
+    } != 0
+    {
+        return Err(io::ErrorKind::InvalidData.into());
+    }
+    Ok(())
+}
+
+pub fn free_space(path: &Path) -> io::Result<u64> {
+    let dir = wide(path);
+    let mut available = 0;
+    // SAFETY: NUL terminated directory, valid storage for the returned count.
+    unsafe {
+        check(
+            windows_sys::Win32::Storage::FileSystem::GetDiskFreeSpaceExW(
+                dir.as_ptr(),
+                &mut available,
+                null_mut(),
+                null_mut(),
+            ),
+        )?;
+    }
+    Ok(available)
+}
+
+fn next_asset(current: &str, location: &str) -> io::Result<(String, String)> {
+    let err = || io::Error::other("HTTPS redirect");
+    if current != "github.com"
+        || !location.starts_with("https://release-assets.githubusercontent.com/")
+        || location.chars().any(|c| c == '\\' || c.is_control())
+    {
+        return Err(err());
+    }
+    let parsed = url::Url::parse(location).map_err(|_| err())?;
+    if parsed.host_str() != Some("release-assets.githubusercontent.com")
+        || !parsed.username().is_empty()
+        || parsed.password().is_some()
+        || parsed.port().is_some()
+        || parsed.fragment().is_some()
+    {
+        return Err(err());
+    }
+    Ok((
+        "release-assets.githubusercontent.com".into(),
+        parsed[url::Position::BeforePath..].to_string(),
+    ))
+}
+
 pub fn https_get(
     host: &str,
     path: &str,
@@ -246,6 +328,7 @@ pub fn https_get(
         return Err(io::ErrorKind::Interrupted.into());
     }
     let agent = wide(concat!("TelechargeurYouTube/", env!("CARGO_PKG_VERSION")));
+    let hostname = host;
     let host = wide(host);
     let path = wide(path);
     let get = wide("GET");
@@ -270,11 +353,7 @@ pub fn https_get(
             null(),
             WINHTTP_FLAG_SECURE,
         ))?;
-        let redirect = if allow_redirects {
-            WINHTTP_OPTION_REDIRECT_POLICY_DISALLOW_HTTPS_TO_HTTP
-        } else {
-            WINHTTP_OPTION_REDIRECT_POLICY_NEVER
-        };
+        let redirect = WINHTTP_OPTION_REDIRECT_POLICY_NEVER;
         let disabled = WINHTTP_DISABLE_COOKIES | WINHTTP_DISABLE_AUTHENTICATION;
         for (option, value) in [
             (WINHTTP_OPTION_REDIRECT_POLICY, redirect),
@@ -299,7 +378,27 @@ pub fn https_get(
             &mut length,
             null_mut(),
         ))?;
+        if allow_redirects && matches!(status, 301 | 302 | 303 | 307 | 308) {
+            let mut location = vec![0u16; 8192];
+            let mut size = (location.len() * 2) as u32;
+            check(WinHttpQueryHeaders(
+                request.0,
+                WINHTTP_QUERY_LOCATION,
+                null(),
+                location.as_mut_ptr().cast(),
+                &mut size,
+                null_mut(),
+            ))?;
+            let link = String::from_utf16(&location[..size as usize / 2])
+                .map_err(|_| io::ErrorKind::InvalidData)?;
+            let (cdn, resource) = next_asset(hostname, &link)?;
+            return https_get(&cdn, &resource, false, max_bytes, cancelled, writer);
+        }
         if status != 200 {
+            if status == 404 || status == 410 {
+                return Err(io::ErrorKind::NotFound.into());
+            }
+
             return Err(io::Error::other(match Language::current() {
                 Language::French => format!("Le serveur a répondu HTTP {status}."),
                 Language::English => format!("The server returned HTTP {status}."),
@@ -335,4 +434,20 @@ pub fn https_get(
             writer.write_all(&buffer[..read as usize])?;
         }
     }
+}
+
+#[test]
+fn rejects_cross_origin_or_downgrade_redirects() {
+    for url in [
+        "http://release-assets.githubusercontent.com/a",
+        "https://release-assets.githubusercontent.com.evil.test/a",
+        "https://evil.test/a",
+        "https://release-assets.githubusercontent.com@evil.test/a",
+        "https://github.com/download",
+    ] {
+        assert!(next_asset("github.com", url).is_err());
+    }
+    let url = "https://release-assets.githubusercontent.com/sample?x=3";
+    assert!(next_asset("github.com", url).is_ok());
+    assert!(next_asset("release-assets.githubusercontent.com", url).is_err());
 }

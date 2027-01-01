@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.0.4
+
+- Retrait de yt-dlp, FFmpeg, FFprobe et Deno des deux paquets Windows.
+- Gestionnaire multilingue avec vérification locale, installation sur demande par HTTPS ou depuis un dossier et réparation ciblée.
+- Import de mises à jour yt-dlp avec contrôle de la signature et de l’empreinte.
+
 ## 1.0.3
 
 - Installateur par utilisateur et archive ZIP portable pour Windows x64, avec les quatre outils et leurs notices. Candidats locaux avant validation de la redistribution.

@@ -2163,10 +2163,11 @@ dependencies = [
 
 [[package]]
 name = "telechargeur-youtube"
-version = "1.0.3"
+version = "1.0.4"
 dependencies = [
  "arboard",
  "eframe",
+ "flate2",
  "image",
  "serde",
  "serde_json",

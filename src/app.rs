@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Pascal FROMAGER
 // SPDX-License-Identifier: Apache-2.0
 
+use crate::engine::deps::{Mode, State, catalog};
 use crate::engine::{Event, Operation, Outcome, Progress, Task, Tools};
 use crate::language::{Language, tr};
 use crate::model::{
@@ -82,6 +83,10 @@ struct App {
     phase: &'static str,
     progress: Progress,
     notice: Option<(Color32, String)>,
+    states: [State; 4],
+    first_check: bool,
+    show_setup: bool,
+    current_tool: Option<usize>,
     closing: bool,
 }
 
@@ -139,6 +144,10 @@ impl App {
             phase: "",
             progress: Progress::default(),
             notice: None,
+            states: [State::Pending; 4],
+            first_check: true,
+            show_setup: true,
+            current_tool: None,
             closing: false,
         }
     }
@@ -212,6 +221,13 @@ impl App {
     fn read_events(&mut self, context: &egui::Context) {
         while let Some(operation) = &self.operation {
             match operation.events.try_recv() {
+                Ok(Event::Current(i)) => self.current_tool = Some(i),
+                Ok(Event::Checked(states)) => {
+                    self.states = states;
+                    if states.contains(&State::Pending) {
+                        self.show_setup = true;
+                    }
+                }
                 Ok(Event::Phase(phase)) => {
                     self.phase = phase;
                     self.progress = Progress::default();
@@ -237,22 +253,34 @@ impl App {
                         Ok(Outcome::Saved(path)) => {
                             self.notice = Some((
                                 SUCCESS,
-                                match Language::current(){Language::French=>format!("Fichier enregistré\n{}", path.display()),Language::English=>format!("File saved\n{}", path.display()),Language::Spanish=>format!("Archivo guardado\n{}", path.display()),Language::SimplifiedChinese=>format!("文件已保存\n{}", path.display()),},
+                                match Language::current() {
+                                    Language::French => {
+                                        format!("Fichier enregistré\n{}", path.display())
+                                    }
+                                    Language::English => format!("File saved\n{}", path.display()),
+                                    Language::Spanish => {
+                                        format!("Archivo guardado\n{}", path.display())
+                                    }
+                                    Language::SimplifiedChinese => {
+                                        format!("文件已保存\n{}", path.display())
+                                    }
+                                },
                             ))
                         }
-                        Ok(Outcome::Updated(true)) => self.notice = Some((
-                            SUCCESS,
-                            tr("yt-dlp a été mis à jour. L’empreinte officielle a été vérifiée.", "yt-dlp updated successfully. The official checksum was verified.", "yt-dlp se ha actualizado. Se ha verificado la suma de comprobación oficial.", "yt-dlp 已更新，官方校验值验证通过。")
-                            .into(),
-                        )),
-                        Ok(Outcome::Updated(false)) => {
-                            self.notice = Some((
-                                SUCCESS,
-                                tr("yt-dlp est déjà à jour. L’empreinte officielle correspond.", "yt-dlp is up to date. The official checksum matches.", "yt-dlp ya está actualizado. La suma de comprobación oficial coincide.", "yt-dlp 已是最新版本，官方校验值一致。")
-                                .into(),
-                            ))
+                        Ok(Outcome::Checked(states)) => {
+                            self.states = states;
+                            self.show_setup = self.show_setup || states != [State::Verified; 4];
+                            self.current_tool = None;
                         }
-                        Err(error) if error == tr("Opération annulée.", "Operation cancelled.", "Operación cancelada.", "操作已取消。") => {
+                        Err(error)
+                            if error
+                                == tr(
+                                    "Opération annulée.",
+                                    "Operation cancelled.",
+                                    "Operación cancelada.",
+                                    "操作已取消。",
+                                ) =>
+                        {
                             self.notice = Some((SECONDARY, error))
                         }
                         Err(error) => self.report_error(error),
@@ -674,7 +702,89 @@ impl App {
         });
     }
 
-    fn feedback(&mut self, ui: &mut egui::Ui, missing: &[&str]) {
+    fn setup(&mut self, ui: &mut egui::Ui, idle: bool, ctx: &egui::Context) {
+        card().show(ui,|ui|{
+            ui.set_min_width(ui.available_width());
+            heading(ui,tr("Préparer YouTube Portable","Set up YouTube Portable","Preparar YouTube Portable","设置 YouTube Portable"));
+            ui.label(tr("Ces quatre outils libres sont indépendants. Avec votre accord, seuls les fichiers nécessaires seront récupérés sur GitHub auprès de leurs éditeurs, puis vérifiés localement.","These four open-source tools run separately. With your permission, only required files will be fetched from their publishers on GitHub and verified locally.","Estas cuatro herramientas libres funcionan por separado. Con tu permiso, solo se descargarán los archivos necesarios de sus editores en GitHub y se verificarán localmente.","这四个开源工具独立运行。经您同意后，仅从各发布者的 GitHub 下载所需文件，并在本地验证。"));
+            ui.add_space(6.);
+            for (i,t) in catalog().iter().enumerate(){
+                let purpose=match i{
+                0=>tr("Analyse et téléchargement","Analysis and download","Análisis y descarga","分析与下载"),
+                1=>tr("Assemblage et conversion","Merging and conversion","Unión y conversión","合并与转换"),
+                2=>tr("Contrôle des flux","Stream inspection","Inspección de flujos","检查媒体流"),
+                _=>tr("Moteur JavaScript","JavaScript runtime","Motor JavaScript","JavaScript 运行时"),
+                };
+                let (label,color)=match self.states[i]{
+                 State::Pending=>(tr("À vérifier","Pending","Pendiente","待验证"),SECONDARY),
+                 State::Verified=>(tr("Vérifié","Verified","Verificado","已验证"),SUCCESS),
+                 State::Absent=>(tr("Absent","Missing","Ausente","缺失"),SECONDARY),
+                 State::Rejected=>(tr("À réparer","Repair needed","Reparar","需修复"),ERROR),
+                };
+                ui.separator();
+                ui.horizontal(|ui|{
+                    ui.vertical(|ui|{
+                        ui.set_width((ui.available_width()-145.).max(200.));
+                        ui.label(RichText::new(format!("{}   ·   {}",t.file,t.version)).strong());
+                        ui.label(RichText::new(format!("{purpose}   ·   {}",t.vendor)).color(SECONDARY));
+                    });
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{
+                        ui.label(RichText::new(label).color(color));
+                    });
+                });
+            }
+            ui.add_space(7.);
+            ui.label(RichText::new(tr("Hors ligne : sélectionnez le dossier contenant les quatre fichiers .exe ou les téléchargements officiels (yt-dlp.exe et les deux ZIP). Les versions et empreintes figurent dans components.json.","Offline: choose a folder with the four .exe files or the original downloads (yt-dlp.exe and both ZIPs). See components.json for versions and hashes.","Sin conexión: elige la carpeta con los cuatro .exe o las descargas originales (yt-dlp.exe y los dos ZIP). Consulta versiones y huellas en components.json.","离线安装：选择包含四个 .exe 文件或原始下载文件（yt-dlp.exe 和两个 ZIP）的文件夹。版本和校验值见 components.json。")).color(SECONDARY));
+            ui.add_space(5.);
+            ui.horizontal_wrapped(|ui|{
+                if button(ui,tr("Télécharger et installer les composants","Download and install components","Descargar e instalar los componentes","下载并安装组件"),idle && self.tools.is_some(),true).clicked(){
+                  self.start(ctx,Task::Manage(Mode::Online));
+                }
+                if button(ui,tr("Installation manuelle…","Manual install…","Instalación manual…","手动安装…"),idle,false).clicked(){
+                 match windows::choose_folder(){
+                    Ok(Some(folder))=>self.start(ctx,Task::Manage(Mode::Local(folder))),
+                    Ok(None)=>(),
+                    Err(e)=>self.report_error(e.to_string()),
+                 }
+                }
+                if idle && ui.link(tr("Revérifier","Recheck","Verificar de nuevo","重新检查")).clicked(){
+                    self.start(ctx,Task::Manage(Mode::Check));
+                }
+            });
+        });
+        if idle
+            && self.states == [State::Verified; 4]
+            && ui
+                .link(tr(
+                    "Importer une mise à jour yt-dlp signée…",
+                    "Import signed yt-dlp update…",
+                    "Importar actualización firmada de yt-dlp…",
+                    "导入已签名的 yt-dlp 更新…",
+                ))
+                .on_hover_text("yt-dlp.exe + SHA2-256SUMS + SHA2-256SUMS.sig")
+                .clicked()
+        {
+            match windows::choose_folder() {
+                Ok(Some(folder)) => self.start(ctx, Task::Manage(Mode::Upgrade(folder))),
+                Ok(None) => (),
+                Err(error) => self.report_error(error.to_string()),
+            }
+        }
+        if let Some(i) = self.current_tool
+            && self.operation.is_some()
+        {
+            ui.label(RichText::new(&catalog()[i].file).strong());
+        }
+        self.feedback(ui);
+        if idle
+            && self.states == [State::Verified; 4]
+            && button(ui, tr("Retour", "Back", "Volver", "返回"), true, false).clicked()
+        {
+            self.show_setup = false
+        }
+    }
+
+    fn feedback(&mut self, ui: &mut egui::Ui) {
         if let Some(operation) = &self.operation {
             let cancelling = operation.cancel.load(Ordering::Relaxed);
             ui.horizontal(|ui| {
@@ -752,28 +862,6 @@ impl App {
                 }
             });
         }
-        if !missing.is_empty() {
-            ui.label(
-                RichText::new(match Language::current() {
-                    Language::French => format!(
-                        "Composants absents du dossier outils · {}",
-                        missing.join(", ")
-                    ),
-                    Language::English => format!(
-                        "Missing components in the outils folder · {}",
-                        missing.join(", ")
-                    ),
-                    Language::Spanish => format!(
-                        "Faltan componentes en la carpeta outils · {}",
-                        missing.join(", ")
-                    ),
-                    Language::SimplifiedChinese => {
-                        format!("outils 文件夹缺少组件 · {}", missing.join(", "))
-                    }
-                })
-                .color(ERROR),
-            );
-        }
         if let Some(message) = &self.preference_notice {
             ui.label(RichText::new(message).color(ERROR));
         }
@@ -787,28 +875,21 @@ impl App {
 
     fn actions(&mut self, ui: &mut egui::Ui, idle: bool, ready: bool, context: &egui::Context) {
         ui.horizontal(|ui| {
-            let can_update = idle
-                && self
-                    .tools
-                    .as_ref()
-                    .is_some_and(|tools| tools.folder.is_dir());
-            if ui
-                .add_enabled(
-                    can_update,
-                    egui::Button::new(
-                        RichText::new(tr(
-                            "Mettre à jour yt-dlp",
-                            "Update yt-dlp",
-                            "Actualizar yt-dlp",
-                            "更新 yt-dlp",
-                        ))
-                        .color(SECONDARY),
-                    )
-                    .frame(false),
-                )
-                .clicked()
+            if button(
+                ui,
+                tr(
+                    "Vérifier les outils",
+                    "Check tools",
+                    "Verificar herramientas",
+                    "检查工具",
+                ),
+                idle,
+                false,
+            )
+            .clicked()
             {
-                self.start(context, Task::Update);
+                self.show_setup = true;
+                self.start(context, Task::Manage(Mode::Check));
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let download = if ready && self.operation.is_none() {
@@ -885,6 +966,11 @@ impl eframe::App for App {
 
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.read_events(ctx);
+        if self.first_check {
+            self.first_check = false;
+            self.show_setup = false;
+            self.start(ctx, Task::Manage(Mode::Check));
+        }
         if ctx.input(|input| input.viewport().close_requested())
             && let Some(operation) = &self.operation
         {
@@ -900,8 +986,8 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let context = ui.ctx().clone();
         let idle = self.operation.is_none();
-        let missing = self.tools.as_ref().map(Tools::missing).unwrap_or_default();
-        let ready = idle && self.tools.is_some() && missing.is_empty();
+
+        let ready = idle && self.tools.is_some() && self.states == [State::Verified; 4];
         ui.painter().rect_filled(ui.max_rect(), 0, BACKGROUND);
         ui.set_min_size(ui.available_size());
         ui.visuals_mut().widgets.inactive.bg_stroke = egui::Stroke::new(1.0, BORDER);
@@ -910,11 +996,15 @@ impl eframe::App for App {
         egui::ScrollArea::vertical().auto_shrink([false,false]).show(ui, |ui| {
             egui::Frame::new().inner_margin(egui::Margin::symmetric(22,12)).show(ui, |ui| {
                 ui.set_min_width(ui.available_width());
+                if self.show_setup{
+                    self.setup(ui,idle,&context);
+                    return;
+                }
                 self.source_card(ui,idle,ready,&context);
                 ui.add_space(9.);
                 self.settings_panel(ui,idle);
                 ui.add_space(9.);
-                self.feedback(ui,&missing);
+                self.feedback(ui);
                 self.actions(ui,idle,ready,&context);
                 ui.add_space(6.);
                             ui.label(RichText::new(tr("Téléchargez uniquement les vidéos dont vous êtes autorisé à conserver une copie.", "Only download videos you have permission to save.", "Descarga solo vídeos que tengas permiso para guardar.", "请仅下载您获准保存的视频。")).size(12.).color(SECONDARY));

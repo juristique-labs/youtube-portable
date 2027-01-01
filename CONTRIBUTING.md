@@ -28,7 +28,7 @@ Three tests are ignored by default. Choose only public videos you control or hav
 | --- | --- |
 | `probes_a_long_replay_and_a_regular_video_without_downloading` | Two authorized URLs. The replay must exceed 3 hours, with 1080p MP4 and audio. The other video must have a title and streams. Fetches metadata and thumbnails. |
 | `youtube_downloads_and_checks_all_four_formats` | A short authorized video with a thumbnail, sound and 480p MP4 and WebM streams. Downloads to a temporary directory, tests all four outputs and inspects the streams with FFprobe. |
-| `cancellation_and_official_update` | GitHub access plus FFmpeg. Checks yt-dlp replacement in a temporary directory and interrupts a synthetic FFmpeg video stream. |
+| `cancellation_and_offline_install` | GitHub access plus FFmpeg. Checks yt-dlp replacement in a temporary directory and interrupts a synthetic FFmpeg video stream. |
 
 Use the [helper installation guide](licences/COMPOSANTS.md#installation) for the four tools. Set the tools path to the folder containing the executables. The example uses a local `outils` folder at the repository root. Start a fresh PowerShell session for the tests if desired.
 
@@ -43,7 +43,7 @@ cargo test --locked --target $target -- --ignored --nocapture --test-threads=1
 Run a single integration test by placing its name between `--target $target` and `--`. For example, the following check uses only the tools directory and GitHub.
 
 ```powershell
-cargo test --locked --target $target cancellation_and_official_update -- --ignored --nocapture
+cargo test --locked --target $target cancellation_and_offline_install -- --ignored --nocapture
 ```
 
 ## Contribuer
@@ -74,12 +74,12 @@ Les conditions d’accès et les flux disponibles sur YouTube peuvent évoluer. 
 
 ## Windows packages / Distribution Windows
 
-For local packaging, use PowerShell 7, NSIS 3.11 and a fresh staging directory. From the repository root, after building the release, run the following command with absolute paths in the four variables. `$tools` holds the verified tools, `$notices` their corresponding notice files, and `$nsis` the directory containing makensis.exe. `$stage` must not exist yet.
+For local packaging, use PowerShell 7, NSIS 3.11 and a fresh staging directory. From the repository root, after building the release, run the following command with absolute paths in the two variables. ``$nsis` the directory containing makensis.exe. `$stage` must not exist yet.
 
-Après compilation, exécutez cette commande depuis la racine du dépôt. Définissez les quatre chemins absolus pour les outils vérifiés, leurs mentions, le dossier NSIS et une destination de préparation neuve. Pour les essais privés, vérifiez l’archive extraite et l’installation fichier par fichier, puis contrôlez la mise à jour et la désinstallation. Ne déposez aucun binaire dans Git.
+Après compilation, exécutez cette commande depuis la racine du dépôt. Définissez les deux chemins absolus pour le dossier NSIS et une destination de préparation neuve. Pour les essais privés, vérifiez l’archive extraite et l’installation fichier par fichier, puis contrôlez la mise à jour et la désinstallation. Ne déposez aucun binaire dans Git.
 
 ```powershell
-./packaging/build.ps1 -Staging $stage -Binary "$PWD/target/x86_64-pc-windows-gnullvm/release/telechargeur-youtube.exe" -Tools $tools -Notices $notices -NSIS $nsis
+./packaging/build.ps1 -Staging $stage -Binary "$PWD/target/x86_64-pc-windows-gnullvm/release/telechargeur-youtube.exe" -NSIS $nsis
 ```
 
 Prepare complete corresponding source and verify all bundled notices before distributing helper binaries. See [component terms](licences/COMPOSANTS.md).

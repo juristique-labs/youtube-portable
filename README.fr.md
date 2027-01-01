@@ -1,8 +1,8 @@
 # YouTube Portable
 
-[English](README.md) · [Contribuer](CONTRIBUTING.md#contribuer) · [Composants tiers](licences/COMPOSANTS.md#installation-fr)
+[English](README.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [Contribuer](CONTRIBUTING.md#contribuer) · [Composants tiers](licences/COMPOSANTS.md#installation-fr)
 
-YouTube Portable 1.0.3 est une application Windows x64 en français, anglais, espagnol et chinois simplifié qui permet d’enregistrer des vidéos YouTube individuelles dont le téléchargement est autorisé. Le projet est publié sous la marque [Juristique®](https://www.juristique.org) et développé au sein de [Juristique Labs](https://github.com/juristique-labs).
+YouTube Portable 1.0.4 est une application Windows x64 en français, anglais, espagnol et chinois simplifié qui permet d’enregistrer des vidéos YouTube individuelles dont le téléchargement est autorisé. Le projet est publié sous la marque [Juristique®](https://www.juristique.org) et développé au sein de [Juristique Labs](https://github.com/juristique-labs).
 
 Cette application indépendante et non officielle est développée sans affiliation avec YouTube ou Google et sans leur approbation. Réservez son usage aux contenus dont le téléchargement respecte les [conditions d’utilisation de YouTube](https://www.youtube.com/static?gl=FR&template=terms), le droit applicable et les autorisations des titulaires des droits. L’accès public à une vidéo ne suffit pas à autoriser son téléchargement.
 
@@ -10,23 +10,23 @@ Cette application indépendante et non officielle est développée sans affiliat
 
 **[Ouvrir les versions disponibles sur GitHub](https://github.com/juristique-labs/youtube-portable/releases)**
 
-Si la version propose les deux fichiers ci-dessous, choisissez-en un seul. Les paquets Windows incluent yt-dlp, FFmpeg, FFprobe et Deno. Le ZIP **Code → Download ZIP** contient les sources.
+Si la version propose les deux fichiers ci-dessous, choisissez-en un seul. Les paquets Windows excluent yt-dlp, FFmpeg, FFprobe et Deno. Le ZIP **Code → Download ZIP** contient les sources.
 
-- **Installation recommandée** — ouvrez `YouTube-Portable-1.0.3-Setup-x64.exe`. Choisissez la langue et, si vous le souhaitez, le raccourci Bureau. Lancez **YouTube Portable** depuis Démarrer. Pour une mise à jour, fermez le logiciel et relancez l’installateur. Les préférences sont conservées. Pour le retirer, utilisez les paramètres Applications de Windows.
-- **Version portable** — faites un clic droit sur `YouTube-Portable-1.0.3-Portable-x64.zip` et choisissez **Extraire tout**. Ouvrez ensuite `YouTube-Portable.exe`. Déplacez le dossier entier, y compris `outils`, si vous changez d’emplacement.
+- **Installation recommandée** — ouvrez `YouTube-Portable-1.0.4-Setup-x64.exe`. Choisissez la langue et, si vous le souhaitez, le raccourci Bureau. Lancez **YouTube Portable** depuis Démarrer. Pour une mise à jour, fermez le logiciel et relancez l’installateur. Les préférences sont conservées. Pour le retirer, utilisez les paramètres Applications de Windows.
+- **Version portable** — faites un clic droit sur `YouTube-Portable-1.0.4-Portable-x64.zip` et choisissez **Extraire tout**. Ouvrez ensuite `YouTube-Portable.exe`. Déplacez le dossier entier, y compris `outils`, si vous changez d’emplacement.
 
-Choisissez **Français**, **English**, **Español** ou **简体中文** en haut à droite. MP4 est sélectionné au démarrage. Si les fichiers Windows manquent sur la page des versions, seules les sources sont disponibles.
+## Premier lancement
 
-**Español** · Instala el archivo Setup o extrae el ZIP completo. Abre YouTube Portable y elige Español. Pega el enlace, pulsa **Analizar**, selecciona una resolución y pulsa **Descargar MP4**.
+Choisissez **Télécharger et installer les composants** pour récupérer sur GitHub les outils absents ou refusés. En cas d’interruption, relancez l’opération. **Installation manuelle…** accepte un dossier contenant les quatre exécutables listés ci-dessous ou le fichier yt-dlp.exe et les deux ZIP d’origine indiqués dans [components.json](components.json). Respectez les versions indiquées. Choisissez un dossier accessible en écriture et fermez les autres instances avant réparation.
 
-**简体中文** · 运行安装程序或完整解压 ZIP。打开应用，在右上角选择简体中文。粘贴链接，点击“分析”，选择分辨率，然后点击“下载 MP4”。
+Pour actualiser yt-dlp, ouvrez **Vérifier les outils** et importez un dossier contenant yt-dlp.exe, SHA2-256SUMS et SHA2-256SUMS.sig issus de la même [version officielle](https://github.com/yt-dlp/yt-dlp/releases). L’application vérifie la signature et l’empreinte. Une autre version de Deno ou FFmpeg nécessite une révision du manifeste intégré.
 
 ## Fonctionnalités
 
 - Collez une adresse et consultez le titre, la miniature et la durée. Choisissez une résolution disponible entre 480p et 4K.
 - Téléchargez en MP4 ou WebM, extrayez le son en MP3 ou encodez en H.264 et AAC pour DaVinci Resolve Studio.
 - Suivez la progression, le débit et le temps restant pour le flux en cours. Vous pouvez annuler le traitement.
-- Choisissez le dossier de destination, mémorisez vos préférences et mettez à jour yt-dlp à la demande avec contrôle SHA-256.
+- Choisissez le dossier de destination, mémorisez vos préférences et importez les mises à jour signées de yt-dlp.
 
 ## Compiler sous Windows
 
@@ -44,7 +44,7 @@ cargo build --release --locked --target $target
 cargo test --locked --target $target
 ```
 
-4. Dans `target\x86_64-pc-windows-gnullvm\release`, créez un sous-dossier `outils`. Suivez la [procédure d’installation et de vérification](licences/COMPOSANTS.md#installation-fr) pour obtenir cette organisation.
+4. Lancez le programme depuis le répertoire release et suivez le guide du premier lancement. Après installation :
 
 ```text
 telechargeur-youtube.exe
@@ -63,13 +63,13 @@ Pour déplacer l’application, conservez le dossier `outils` à côté de l’e
 2. Gardez **MP4** pour télécharger sans réencoder la vidéo. Choisissez une résolution active ou laissez l’application retenir la meilleure résolution disponible. Les choix dépendent des flux disponibles pour cette vidéo. Pour une vidéo verticale, la résolution correspond au côté court. Le menu **Format** propose aussi **WebM**, qui conserve le flux vidéo d’origine. Le profil **MP4 · DaVinci Resolve** réencode en H.264 8 bits 4:2:0 et AAC. **MP3** extrait le son seul.
 3. Le dossier proposé est le **Bureau Windows**. Cliquez sur **Choisir…** pour le modifier, puis sur **Télécharger en MP4** pour démarrer. Les noms en double reçoivent un suffixe. **Annuler** interrompt le traitement et nettoie le dossier temporaire.
 
-Le sélecteur en haut à droite permet de passer du **Français** à **English**. Le dossier, la langue et la résolution sont mémorisés dans `preferences.json` à côté de l’exécutable. Chaque lancement commence en MP4, même si vous aviez sélectionné un autre format lors de la session précédente. L’analyse transmet l’identifiant de la vidéo à YouTube pour récupérer ses caractéristiques et sa miniature. **Mettre à jour yt-dlp** consulte GitHub et compare le SHA-256 de l’exécutable à la liste publiée par son éditeur avant remplacement. Les autres composants se mettent à jour manuellement. Les playlists, les directs en cours et les vidéos exigeant une connexion sortent du périmètre pris en charge.
+Le sélecteur en haut à droite permet de passer du **Français** à **English**. Le dossier, la langue et la résolution sont mémorisés dans `preferences.json` à côté de l’exécutable. Chaque lancement commence en MP4, même si vous aviez sélectionné un autre format lors de la session précédente. L’analyse transmet l’identifiant de la vidéo à YouTube pour récupérer ses caractéristiques et sa miniature.  Les playlists, les directs en cours et les vidéos exigeant une connexion sortent du périmètre pris en charge.
 
 Voir la [procédure de création des deux paquets Windows](CONTRIBUTING.md#windows-packages--distribution-windows).
 
 ## Tests et contributions
 
-Les tests par défaut s’exécutent localement. Trois tests facultatifs nécessitent des outils externes ou un accès au réseau. Le [guide de contribution](CONTRIBUTING.md#contribuer) décrit leurs conditions, le signalement des anomalies, les contrôles de qualité et la proposition de modifications.
+Les tests par défaut s’exécutent localement. Des tests facultatifs nécessitent des outils externes ou un accès au réseau. Le [guide de contribution](CONTRIBUTING.md#contribuer) décrit leurs conditions, le signalement des anomalies, les contrôles de qualité et la proposition de modifications.
 
 ## Licence
 

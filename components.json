@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "version": "1.0.4",
+  "components": [
+    {
+      "file": "yt-dlp.exe",
+      "version": "2026.11.23",
+      "vendor": "yt-dlp",
+      "architecture": "x86_64",
+      "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.11.23/yt-dlp.exe",
+      "size": 23627865,
+      "sha256": "622ed48023cac1daa52a3bf3a6ac38f03514de214b5f0fa069389fd0f6d17e5c",
+      "member": "yt-dlp.exe",
+      "bytes": 23627865,
+      "exe_sha256": "622ed48023cac1daa52a3bf3a6ac38f03514de214b5f0fa069389fd0f6d17e5c",
+      "signature": "OpenPGP SHA2-256SUMS.sig (release qualification)",
+      "licence": "GPL-3.0-or-later (Windows PyInstaller distribution)",
+      "compatibility": "YouTube Portable 1.0.4 / Windows x64",
+      "purpose": "probe and download"
+    },
+    {
+      "file": "ffmpeg.exe",
+      "version": "9.1",
+      "vendor": "Gyan Essentials",
+      "architecture": "x86_64",
+      "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip",
+      "size": 119467219,
+      "sha256": "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd",
+      "member": "ffmpeg-9.1-essentials_build/bin/ffmpeg.exe",
+      "bytes": 110590976,
+      "exe_sha256": "ed8f66cb877087a96f5bbb40a2944f0e764f2ad8870d5cb647360d912e62bc07",
+      "signature": "No individual signature; official archive SHA-256",
+      "licence": "GPL-3.0 (static Essentials)",
+      "compatibility": "YouTube Portable 1.0.4 / Windows x64",
+      "purpose": "mux and convert"
+    },
+    {
+      "file": "ffprobe.exe",
+      "version": "9.1",
+      "vendor": "Gyan Essentials",
+      "architecture": "x86_64",
+      "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip",
+      "size": 119467219,
+      "sha256": "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd",
+      "member": "ffmpeg-9.1-essentials_build/bin/ffprobe.exe",
+      "bytes": 110374912,
+      "exe_sha256": "df0199f606faa88e9ad192732a7c3987acfb647663534c297772e17730611a08",
+      "signature": "No individual signature; official archive SHA-256",
+      "licence": "GPL-3.0 (static Essentials)",
+      "compatibility": "YouTube Portable 1.0.4 / Windows x64",
+      "purpose": "inspect streams"
+    },
+    {
+      "file": "deno.exe",
+      "version": "2.9.8",
+      "vendor": "Deno Land",
+      "architecture": "x86_64",
+      "url": "https://github.com/denoland/deno/releases/download/v2.9.8/deno-x86_64-pc-windows-msvc.zip",
+      "size": 42917472,
+      "sha256": "cba84b26e0df5ae7f74fc66b86a95b866872a86292ebd84fa1e959927edd93bf",
+      "member": "deno.exe",
+      "bytes": 98081568,
+      "exe_sha256": "924397800533d3eb0ed0c889b20ad70e18b970d93acd8135bc043f425e528266",
+      "signature": "Authenticode: Deno Land Inc.",
+      "licence": "MIT + V8 and third-party notices",
+      "compatibility": "YouTube Portable 1.0.4 / Windows x64",
+      "purpose": "JavaScript runtime"
+    }
+  ]
+}

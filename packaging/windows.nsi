@@ -9,17 +9,17 @@ Unicode True
 !define PRODUCT "YouTube Portable"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\JuristiqueLabs.YouTubePortable"
 Name "${PRODUCT} ${VERSION}"
-OutFile "YouTube-Portable-${VERSION}-Setup-x64-r2.exe"
+OutFile "YouTube-Portable-${VERSION}-Setup-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\YouTube Portable"
 RequestExecutionLevel user
 SetCompressor zlib
 SetOverwrite on
 ShowInstDetails show
-VIProductVersion "${VERSION}.2"
+VIProductVersion "${VERSION}.0"
 VIAddVersionKey "ProductName" "${PRODUCT}"
 VIAddVersionKey "FileDescription" "${PRODUCT} Setup"
 VIAddVersionKey "CompanyName" "Juristique Labs"
-VIAddVersionKey "FileVersion" "${VERSION}-r2"
+VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 Pascal FROMAGER"
 !define MUI_ABORTWARNING
 !define MUI_COMPONENTSPAGE_NODESC
@@ -35,10 +35,10 @@ VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 Pascal FROMAGER"
 !insertmacro MUI_LANGUAGE "SimpChinese"
 !insertmacro MUI_RESERVEFILE_LANGDLL
 
-LangString Required ${LANG_FRENCH} "Application et outils"
-LangString Required ${LANG_ENGLISH} "Application and tools"
-LangString Required ${LANG_SPANISH} "Aplicación y herramientas"
-LangString Required ${LANG_SIMPCHINESE} "应用和工具"
+LangString Required ${LANG_FRENCH} "Application et notices"
+LangString Required ${LANG_ENGLISH} "Application and notices"
+LangString Required ${LANG_SPANISH} "Aplicación y avisos"
+LangString Required ${LANG_SIMPCHINESE} "应用和许可说明"
 LangString DesktopLink ${LANG_FRENCH} "Raccourci sur le Bureau"
 LangString DesktopLink ${LANG_ENGLISH} "Desktop shortcut"
 LangString DesktopLink ${LANG_SPANISH} "Acceso directo en el escritorio"
@@ -107,6 +107,12 @@ Section "Uninstall"
     Delete "$INSTDIR\Menu.lnk"
   ${EndIf}
   Delete "$INSTDIR\download.ico"
+  ; Settings, videos and files not managed by this installer must survive.
+  ; The application never owns pre-existing manual tools.
+  RMDir "$INSTDIR\outils"
+  ; Keep personal settings and unrelated files. Only delete the locally
+  ; downloaded tools if their hash matches the embedded catalogue.
+  SetOutPath "$TEMP"
   !include "remove-files.nsh"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
