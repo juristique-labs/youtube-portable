@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 1.0.3
+
+- Installateur par utilisateur et archive ZIP portable pour Windows x64, avec les quatre outils et leurs notices. Candidats locaux avant validation de la redistribution.
+- Ajout de l’espagnol et du chinois simplifié à l’interface et aux messages. Police Noto Sans CJK SC embarquée sous OFL 1.1.
+
+### English
+
+- Per-user Windows x64 installer and portable ZIP with all four tools and notices. Local candidates pending redistribution review.
+- Spanish and Simplified Chinese UI and status messages. Embedded Noto Sans CJK SC under OFL 1.1.
+
 ## 1.0.2
 
 - Interface claire avec aperçu, choix de résolution et dossier de destination regroupés dans la fenêtre principale.

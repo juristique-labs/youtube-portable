@@ -2,9 +2,24 @@
 
 [English](README.md) · [Contribuer](CONTRIBUTING.md#contribuer) · [Composants tiers](licences/COMPOSANTS.md#installation-fr)
 
-YouTube Portable 1.0.2 est une application Windows x64 en français et en anglais qui permet d’enregistrer des vidéos YouTube individuelles dont le téléchargement est autorisé. Le projet est publié sous la marque [Juristique®](https://www.juristique.org) et développé au sein de [Juristique Labs](https://github.com/juristique-labs).
+YouTube Portable 1.0.3 est une application Windows x64 en français, anglais, espagnol et chinois simplifié qui permet d’enregistrer des vidéos YouTube individuelles dont le téléchargement est autorisé. Le projet est publié sous la marque [Juristique®](https://www.juristique.org) et développé au sein de [Juristique Labs](https://github.com/juristique-labs).
 
 Cette application indépendante et non officielle est développée sans affiliation avec YouTube ou Google et sans leur approbation. Réservez son usage aux contenus dont le téléchargement respecte les [conditions d’utilisation de YouTube](https://www.youtube.com/static?gl=FR&template=terms), le droit applicable et les autorisations des titulaires des droits. L’accès public à une vidéo ne suffit pas à autoriser son téléchargement.
+
+## Télécharger pour Windows 10 et 11 · 64 bits
+
+**[Ouvrir les versions disponibles sur GitHub](https://github.com/juristique-labs/youtube-portable/releases)**
+
+Si la version propose les deux fichiers ci-dessous, choisissez-en un seul. Les paquets Windows incluent yt-dlp, FFmpeg, FFprobe et Deno. Le ZIP **Code → Download ZIP** contient les sources.
+
+- **Installation recommandée** — ouvrez `YouTube-Portable-1.0.3-Setup-x64.exe`. Choisissez la langue et, si vous le souhaitez, le raccourci Bureau. Lancez **YouTube Portable** depuis Démarrer. Pour une mise à jour, fermez le logiciel et relancez l’installateur. Les préférences sont conservées. Pour le retirer, utilisez les paramètres Applications de Windows.
+- **Version portable** — faites un clic droit sur `YouTube-Portable-1.0.3-Portable-x64.zip` et choisissez **Extraire tout**. Ouvrez ensuite `YouTube-Portable.exe`. Déplacez le dossier entier, y compris `outils`, si vous changez d’emplacement.
+
+Choisissez **Français**, **English**, **Español** ou **简体中文** en haut à droite. MP4 est sélectionné au démarrage. Si les fichiers Windows manquent sur la page des versions, seules les sources sont disponibles.
+
+**Español** · Instala el archivo Setup o extrae el ZIP completo. Abre YouTube Portable y elige Español. Pega el enlace, pulsa **Analizar**, selecciona una resolución y pulsa **Descargar MP4**.
+
+**简体中文** · 运行安装程序或完整解压 ZIP。打开应用，在右上角选择简体中文。粘贴链接，点击“分析”，选择分辨率，然后点击“下载 MP4”。
 
 ## Fonctionnalités
 
@@ -15,7 +30,7 @@ Cette application indépendante et non officielle est développée sans affiliat
 
 ## Compiler sous Windows
 
-La première publication contient les sources. La compilation produit l’application Rust. Les quatre outils nécessaires à son exécution se téléchargent séparément. Prévoyez Windows 10 ou 11 x64, un pilote graphique prenant en charge OpenGL, un dossier accessible en écriture et une connexion Internet pour les opérations en ligne.
+Ces étapes concernent la compilation depuis les sources. Dans ce cas, installez les quatre outils séparément. Prévoyez Windows 10 ou 11 x64, un pilote graphique prenant en charge OpenGL, un dossier accessible en écriture et une connexion Internet pour les opérations en ligne.
 
 1. Installez [Rust avec rustup](https://rustup.rs/) et téléchargez [LLVM-MinGW UCRT x86_64](https://github.com/mstorsjo/llvm-mingw/releases/tag/20261202). Extrayez LLVM-MinGW dans un chemin sans accents, puis ajoutez son sous-dossier `bin` au `PATH` de la session.
 2. Ouvrez PowerShell à la racine du dépôt, dans le dossier contenant `Cargo.toml`. Le fichier `rust-toolchain.toml` sélectionne Rust 1.100.1 et la cible Windows GNU LLVM. Cargo récupère les dépendances lors de la première compilation.
@@ -44,11 +59,13 @@ Pour déplacer l’application, conservez le dossier `outils` à côté de l’e
 
 ## Utilisation
 
-1. Ouvrez `telechargeur-youtube.exe`. Collez une adresse avec **Ctrl+V**, **Maj+Inser**, le menu **Coller** du clic droit dans le champ ou le bouton **Coller**. Cliquez sur **Analyser**.
+1. Ouvrez `YouTube-Portable.exe`. Collez une adresse avec **Ctrl+V**, **Maj+Inser**, le menu **Coller** du clic droit dans le champ ou le bouton **Coller**. Cliquez sur **Analyser**.
 2. Gardez **MP4** pour télécharger sans réencoder la vidéo. Choisissez une résolution active ou laissez l’application retenir la meilleure résolution disponible. Les choix dépendent des flux disponibles pour cette vidéo. Pour une vidéo verticale, la résolution correspond au côté court. Le menu **Format** propose aussi **WebM**, qui conserve le flux vidéo d’origine. Le profil **MP4 · DaVinci Resolve** réencode en H.264 8 bits 4:2:0 et AAC. **MP3** extrait le son seul.
 3. Le dossier proposé est le **Bureau Windows**. Cliquez sur **Choisir…** pour le modifier, puis sur **Télécharger en MP4** pour démarrer. Les noms en double reçoivent un suffixe. **Annuler** interrompt le traitement et nettoie le dossier temporaire.
 
 Le sélecteur en haut à droite permet de passer du **Français** à **English**. Le dossier, la langue et la résolution sont mémorisés dans `preferences.json` à côté de l’exécutable. Chaque lancement commence en MP4, même si vous aviez sélectionné un autre format lors de la session précédente. L’analyse transmet l’identifiant de la vidéo à YouTube pour récupérer ses caractéristiques et sa miniature. **Mettre à jour yt-dlp** consulte GitHub et compare le SHA-256 de l’exécutable à la liste publiée par son éditeur avant remplacement. Les autres composants se mettent à jour manuellement. Les playlists, les directs en cours et les vidéos exigeant une connexion sortent du périmètre pris en charge.
+
+Voir la [procédure de création des deux paquets Windows](CONTRIBUTING.md#windows-packages--distribution-windows).
 
 ## Tests et contributions
 

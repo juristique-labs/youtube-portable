@@ -79,6 +79,8 @@ impl Tools {
                 io::Error::other(tr(
                     "Dossier de l’application introuvable.",
                     "Application folder not found.",
+                    "No se encuentra la carpeta de la aplicación.",
+                    "找不到应用程序文件夹。",
                 ))
             })?
             .to_path_buf();
@@ -97,19 +99,12 @@ impl Tools {
         let path = self.portable.join("preferences.json");
         match fs::File::open(path) {
             Ok(file) => serde_json::from_reader(file.take(64 * 1024)).map_err(|error| {
-                if Language::current() == Language::English {
-                    format!("Invalid preferences ({error}). Restored default settings.")
-                } else {
-                    format!("Préférences illisibles ({error}). Valeurs par défaut chargées.")
-                }
+                match Language::current(){Language::French=>format!("Préférences illisibles ({error}). Valeurs par défaut chargées."),Language::English=>format!("Invalid preferences ({error}). Restored default settings."),Language::Spanish=>format!("Preferencias inválidas ({error}). Se han cargado los valores predeterminados."),Language::SimplifiedChinese=>format!("偏好设置无效 ({error})，已恢复默认设置。"),}
             }),
             Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(Preferences::default()),
             Err(error) => Err(format!(
                 "{} ({error}).",
-                tr(
-                    "Impossible de lire les préférences",
-                    "Cannot read preferences"
-                )
+                tr("Impossible de lire les préférences", "Cannot read preferences", "No se pueden leer las preferencias", "无法读取偏好设置")
             )),
         }
     }
@@ -130,7 +125,9 @@ impl Tools {
                 "{} ({error}).",
                 tr(
                     "Impossible d’enregistrer les préférences",
-                    "Cannot save preferences"
+                    "Cannot save preferences",
+                    "No se pueden guardar las preferencias",
+                    "无法保存偏好设置"
                 )
             )
         })
@@ -232,7 +229,13 @@ impl Worker {
 
     fn check_cancel(&self) -> Result<()> {
         if self.cancel.load(Ordering::Relaxed) {
-            Err(tr("Opération annulée.", "Operation cancelled.").into())
+            Err(tr(
+                "Opération annulée.",
+                "Operation cancelled.",
+                "Operación cancelada.",
+                "操作已取消。",
+            )
+            .into())
         } else {
             Ok(())
         }
@@ -255,19 +258,23 @@ impl Worker {
                     Err(retry) => error = retry,
                 }
             }
-            self.emit(Event::Warning(
-                if Language::current() == Language::English {
-                    format!(
-                        "Cannot remove temporary folder {} ({error}).",
-                        path.display()
-                    )
-                } else {
-                    format!(
-                        "Impossible de supprimer le dossier temporaire {} ({error}).",
-                        path.display()
-                    )
-                },
-            ));
+            self.emit(Event::Warning(match Language::current() {
+                Language::French => format!(
+                    "Impossible de supprimer le dossier temporaire {} ({error}).",
+                    path.display()
+                ),
+                Language::English => format!(
+                    "Cannot remove temporary folder {} ({error}).",
+                    path.display()
+                ),
+                Language::Spanish => format!(
+                    "No se puede eliminar la carpeta temporal {} ({error}).",
+                    path.display()
+                ),
+                Language::SimplifiedChinese => {
+                    format!("无法删除临时文件夹 {} ({error})。", path.display())
+                }
+            }));
         }
         outcome
     }
@@ -292,13 +299,17 @@ impl Worker {
         self.emit(Event::Phase(tr(
             "Lecture des informations YouTube…",
             "Reading video details…",
+            "Leyendo los datos del vídeo…",
+            "正在读取视频信息…",
         )));
         let directory = TempDir::with_prefix("telechargeur-youtube-").map_err(|error| {
             format!(
                 "{} ({error}).",
                 tr(
                     "Dossier temporaire inaccessible",
-                    "Cannot access the temporary folder"
+                    "Cannot access the temporary folder",
+                    "No se puede acceder a la carpeta temporal",
+                    "无法访问临时文件夹"
                 )
             )
         })?;
@@ -332,13 +343,17 @@ impl Worker {
                 .ok_or(tr(
                     "yt-dlp n’a fourni aucune information vidéo.",
                     "yt-dlp returned no video details.",
+                    "yt-dlp no devolvió información del vídeo.",
+                    "yt-dlp 未返回视频信息。",
                 ))?
                 .map_err(|error| {
                     format!(
                         "{} ({error}).",
                         tr(
                             "Les informations de la vidéo sont illisibles",
-                            "Cannot read video information"
+                            "Cannot read video information",
+                            "No se puede leer la información del vídeo",
+                            "无法读取视频信息"
                         )
                     )
                 })?;
@@ -346,6 +361,8 @@ impl Worker {
                 return Err(tr(
                     "Ce direct est en cours. Attendez la mise à disposition du replay.",
                     "This stream is live. Wait until the replay becomes available.",
+                    "La emisión está en directo. Espera a que esté disponible la grabación.",
+                    "直播正在进行，请等待回放。",
                 )
                 .into());
             }
@@ -353,13 +370,17 @@ impl Worker {
                 .ok_or(tr(
                     "yt-dlp n’a fourni aucune liste de formats.",
                     "yt-dlp did not return any formats.",
+                    "yt-dlp no devolvió ningún formato.",
+                    "yt-dlp 未返回可用格式。",
                 ))?
                 .map_err(|error| {
                     format!(
                         "{} ({error}).",
                         tr(
                             "La liste des formats est illisible",
-                            "Cannot read the format list"
+                            "Cannot read the format list",
+                            "No se puede leer la lista de formatos",
+                            "无法读取格式列表"
                         )
                     )
                 })?;
@@ -387,12 +408,14 @@ impl Worker {
                     "{} ({error}).",
                     tr(
                         "Impossible d’écrire dans le dossier de destination",
-                        "Cannot write to the destination folder"
+                        "Cannot write to the destination folder",
+                        "No se puede escribir en la carpeta de destino",
+                        "无法写入目标文件夹"
                     )
                 )
             })?;
         self.in_temporary(directory, |directory| {
-        self.emit(Event::Phase(tr("Téléchargement en cours…","Downloading…")));
+        self.emit(Event::Phase(tr("Téléchargement en cours…", "Downloading…", "Descargando…", "正在下载…")));
         let mut command = self.tools.ytdlp(directory);
         command.args([
             "--no-simulate", "--no-overwrites", "--newline", "--progress", "--progress-delta", "0.35",
@@ -419,14 +442,14 @@ impl Worker {
                     self.emit(Event::Progress(progress));
                 }
             } else if line.starts_with("[Merger]") || line.starts_with("[ExtractAudio]") {
-                self.emit(Event::Phase(tr("Assemblage ou traitement du fichier…","Merging or processing the file…")));
+                self.emit(Event::Phase(tr("Assemblage ou traitement du fichier…", "Merging or processing the file…", "Uniendo o procesando el archivo…", "正在合并或处理文件…")));
             }
         })?;
         self.check_cancel()?;
         let source_name = format!("source.{}", selection.source_extension);
         let final_name = if output == Output::Resolve {
             self.emit(Event::Phase(
-                tr("Encodage H.264 et AAC pour DaVinci Resolve Studio…","Encoding H.264 and AAC for DaVinci Resolve Studio…"),
+                tr("Encodage H.264 et AAC pour DaVinci Resolve Studio…", "Encoding H.264 and AAC for DaVinci Resolve Studio…", "Codificando H.264 y AAC para DaVinci Resolve Studio…", "正在为 DaVinci Resolve Studio 编码 H.264 和 AAC…"),
             ));
             let length = duration.filter(|seconds| seconds.is_finite() && *seconds > 0.0);
             let mut ffmpeg = component(&self.tools.folder.join("ffmpeg.exe"), directory);
@@ -489,7 +512,7 @@ impl Worker {
         if !fs::symlink_metadata(&source)
             .is_ok_and(|metadata| metadata.is_file() && metadata.len() > 0)
         {
-            return Err(tr("Le moteur n’a pas produit le fichier attendu.","The download engine did not produce the expected file.").into());
+            return Err(tr("Le moteur n’a pas produit le fichier attendu.", "The download engine did not produce the expected file.", "El motor no generó el archivo esperado.", "下载引擎未生成预期的文件。").into());
         }
         let stem = safe_stem(title, id);
         let path = publish(&source, destination, &stem, output.extension())?;
@@ -501,6 +524,8 @@ impl Worker {
         self.emit(Event::Phase(tr(
             "Vérification de la version officielle de yt-dlp…",
             "Checking the official yt-dlp release…",
+            "Comprobando la versión oficial de yt-dlp…",
+            "正在检查 yt-dlp 官方版本…",
         )));
         let mut checksums = Vec::new();
         windows::https_get(
@@ -515,6 +540,8 @@ impl Worker {
         let expected = official_checksum(&checksums).ok_or(tr(
             "L’empreinte officielle de yt-dlp.exe est introuvable ou invalide.",
             "The official yt-dlp.exe checksum is missing or invalid.",
+            "Falta la suma de comprobación oficial de yt-dlp.exe o no es válida.",
+            "yt-dlp.exe 官方校验值缺失或无效。",
         ))?;
         let target = self.tools.folder.join("yt-dlp.exe");
         if fs::File::open(&target)
@@ -528,13 +555,17 @@ impl Worker {
         self.emit(Event::Phase(tr(
             "Téléchargement et vérification de yt-dlp…",
             "Downloading and verifying yt-dlp…",
+            "Descargando y verificando yt-dlp…",
+            "正在下载并验证 yt-dlp…",
         )));
         let mut file = NamedTempFile::new_in(&self.tools.folder).map_err(|error| {
             format!(
                 "{} ({error}).",
                 tr(
                     "Dossier des outils inaccessible en écriture",
-                    "Cannot write to the tools folder"
+                    "Cannot write to the tools folder",
+                    "No se puede escribir en la carpeta de herramientas",
+                    "无法写入工具文件夹"
                 )
             )
         })?;
@@ -552,7 +583,9 @@ impl Worker {
                 "{} ({error}).",
                 tr(
                     "Impossible d’enregistrer la mise à jour",
-                    "Cannot save the update"
+                    "Cannot save the update",
+                    "No se puede guardar la actualización",
+                    "无法保存更新"
                 )
             )
         })?;
@@ -561,7 +594,9 @@ impl Worker {
                 "{} ({error}).",
                 tr(
                     "Impossible de relire la mise à jour",
-                    "Cannot read back the update"
+                    "Cannot read back the update",
+                    "No se puede volver a leer la actualización",
+                    "无法重新读取更新"
                 )
             )
         })?;
@@ -570,13 +605,15 @@ impl Worker {
                 "{} ({error}).",
                 tr(
                     "Impossible de vérifier l’empreinte",
-                    "Cannot verify the checksum"
+                    "Cannot verify the checksum",
+                    "No se puede verificar la suma de comprobación",
+                    "无法验证校验值"
                 )
             )
         })?;
         drop(read);
         if digest != expected {
-            return Err(tr("L’empreinte SHA-256 du téléchargement diffère de l’empreinte officielle. Mise à jour abandonnée.","SHA-256 mismatch with the official download. Update aborted.").into());
+            return Err(tr("L’empreinte SHA-256 du téléchargement diffère de l’empreinte officielle. Mise à jour abandonnée.", "SHA-256 mismatch with the official download. Update aborted.", "El SHA-256 no coincide con el oficial. Actualización interrumpida.", "SHA-256 与官方校验值不符，更新已中止。").into());
         }
         self.check_cancel()?;
         windows::move_file(file.into_temp_path().as_ref(), &target, true).map_err(|error| {
@@ -584,7 +621,9 @@ impl Worker {
                 "{} ({error}).",
                 tr(
                     "Impossible de remplacer yt-dlp. Fermez les autres instances de l’application",
-                    "Cannot replace yt-dlp. Close any other running instances"
+                    "Cannot replace yt-dlp. Close any other running instances",
+                    "No se puede sustituir yt-dlp. Cierra las demás instancias",
+                    "无法替换 yt-dlp，请关闭其他运行中的实例"
                 )
             )
         })?;
@@ -597,7 +636,9 @@ impl Worker {
                 "{} ({error}).",
                 tr(
                     "Impossible de joindre les publications officielles de yt-dlp",
-                    "Cannot reach the official yt-dlp releases"
+                    "Cannot reach the official yt-dlp releases",
+                    "No se puede acceder a las versiones oficiales de yt-dlp",
+                    "无法访问 yt-dlp 官方发布页"
                 )
             )
         })
@@ -696,7 +737,12 @@ fn safe_stem(title: &str, id: &VideoId) -> String {
     }
     let name = name.trim_matches([' ', '.']);
     let name = if name.is_empty() {
-        tr("Vidéo YouTube", "YouTube video")
+        tr(
+            "Vidéo YouTube",
+            "YouTube video",
+            "Vídeo de YouTube",
+            "YouTube 视频",
+        )
     } else {
         name
     };
@@ -726,7 +772,9 @@ fn publish(source: &Path, destination: &Path, stem: &str, extension: &str) -> Re
                     "{} ({error}).",
                     tr(
                         "Impossible d’enregistrer le fichier final",
-                        "Cannot save the final file"
+                        "Cannot save the final file",
+                        "No se puede guardar el archivo final",
+                        "无法保存最终文件"
                     )
                 ));
             }
@@ -735,6 +783,8 @@ fn publish(source: &Path, destination: &Path, stem: &str, extension: &str) -> Re
     Err(tr(
         "Trop de fichiers portent déjà ce nom dans le dossier choisi.",
         "Too many files with the same name in the selected folder.",
+        "Hay demasiados archivos con este nombre en la carpeta seleccionada.",
+        "所选文件夹中同名文件过多。",
     )
     .into())
 }
@@ -783,12 +833,23 @@ fn run_process(
     mut stdout: impl FnMut(&str),
 ) -> Result<()> {
     if cancel.load(Ordering::Relaxed) {
-        return Err(tr("Opération annulée.", "Operation cancelled.").into());
+        return Err(tr(
+            "Opération annulée.",
+            "Operation cancelled.",
+            "Operación cancelada.",
+            "操作已取消。",
+        )
+        .into());
     }
     let job = Job::new().map_err(|error| {
         format!(
             "{} ({error}).",
-            tr("Impossible d’isoler le moteur", "Cannot isolate the engine")
+            tr(
+                "Impossible d’isoler le moteur",
+                "Cannot isolate the engine",
+                "No se puede aislar el motor",
+                "无法隔离下载引擎"
+            )
         )
     })?;
     let mut child = command.spawn().map_err(|error| {
@@ -796,14 +857,22 @@ fn run_process(
             "{} ({error}).",
             tr(
                 "Impossible de démarrer le moteur",
-                "Cannot start the engine"
+                "Cannot start the engine",
+                "No se puede iniciar el motor",
+                "无法启动下载引擎"
             )
         )
     })?;
     if cancel.load(Ordering::Relaxed) {
         let _ = child.kill();
         let _ = child.wait();
-        return Err(tr("Opération annulée.", "Operation cancelled.").into());
+        return Err(tr(
+            "Opération annulée.",
+            "Operation cancelled.",
+            "Operación cancelada.",
+            "操作已取消。",
+        )
+        .into());
     }
     if let Err(error) = job.start(&child) {
         let _ = child.kill();
@@ -812,7 +881,9 @@ fn run_process(
             "{} ({error}).",
             tr(
                 "Impossible d’isoler le processus du moteur",
-                "Cannot isolate the engine process"
+                "Cannot isolate the engine process",
+                "No se puede aislar el proceso del motor",
+                "无法隔离下载引擎进程"
             )
         ));
     }
@@ -844,22 +915,38 @@ fn run_process(
         Pipe::TooLong => Err(tr(
             "Une ligne de sortie du moteur dépasse la limite de 16 Mio.",
             "An engine output line exceeds 16 MiB.",
+            "Una línea de salida del motor supera los 16 MiB.",
+            "引擎输出行超过 16 MiB。",
         )
         .to_owned()),
         Pipe::ReadError(error) => Err(format!(
             "{} ({error}).",
             tr(
                 "Impossible de lire la sortie du moteur",
-                "Cannot read engine output"
+                "Cannot read engine output",
+                "No se puede leer la salida del motor",
+                "无法读取引擎输出"
             )
         )),
     };
     let result = loop {
         if cancel.load(Ordering::Relaxed) {
-            break Err(tr("Opération annulée.", "Operation cancelled.").to_owned());
+            break Err(tr(
+                "Opération annulée.",
+                "Operation cancelled.",
+                "Operación cancelada.",
+                "操作已取消。",
+            )
+            .to_owned());
         }
         if timeout.is_some_and(|limit| started.elapsed() > limit) {
-            break Err(tr("Délai d’attente dépassé.", "Operation timed out.").to_owned());
+            break Err(tr(
+                "Délai d’attente dépassé.",
+                "Operation timed out.",
+                "Tiempo de espera agotado.",
+                "操作超时。",
+            )
+            .to_owned());
         }
         match child.try_wait() {
             Ok(Some(status)) => break Ok(status),
@@ -869,7 +956,9 @@ fn run_process(
                     "{} ({error}).",
                     tr(
                         "Impossible de suivre le moteur",
-                        "Cannot monitor the engine"
+                        "Cannot monitor the engine",
+                        "No se puede supervisar el motor",
+                        "无法监控引擎"
                     )
                 ));
             }
@@ -914,25 +1003,32 @@ fn run_process(
         tr(
             "Cette vidéo nécessite une connexion ou YouTube refuse l’accès.",
             "This video requires sign-in or YouTube denied access.",
+            "Este vídeo requiere iniciar sesión o YouTube ha denegado el acceso.",
+            "此视频需要登录或 YouTube 拒绝访问。",
         )
     } else if lower.contains("unavailable") || lower.contains("requested format") {
         tr(
             "La vidéo ou le format sélectionné est indisponible sur YouTube.",
             "The video or the requested format is unavailable on YouTube.",
+            "El vídeo o el formato solicitado no está disponible en YouTube.",
+            "YouTube 上的视频或所选格式不可用。",
         )
     } else {
         tr(
             "Le moteur a interrompu l’opération.",
             "The download engine stopped the operation.",
+            "El motor interrumpió la operación.",
+            "下载引擎已停止操作。",
         )
     };
     if errors.is_empty() {
         Err(format!("{reason} ({status})"))
     } else {
-        Err(if Language::current() == Language::English {
-            format!("{reason}\n\nEngine details\n{errors}")
-        } else {
-            format!("{reason}\n\nDétail du moteur\n{errors}")
+        Err(match Language::current() {
+            Language::French => format!("{reason}\n\nDétail du moteur\n{errors}"),
+            Language::English => format!("{reason}\n\nEngine details\n{errors}"),
+            Language::Spanish => format!("{reason}\n\nDetalles del motor\n{errors}"),
+            Language::SimplifiedChinese => format!("{reason}\n\n引擎详细信息\n{errors}"),
         })
     }
 }

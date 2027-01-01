@@ -4,7 +4,7 @@
 
 Check existing issues before opening a new one. Report the application version, Windows version, selected profile, expected result and minimal reproduction steps. Use fictional examples or material you may share. Remove personal addresses, local paths, private URLs, cookies, credentials and signed media links from logs and screenshots.
 
-For a change, start a focused branch from the current `main` branch. Provide both French and English text for the Windows interface, including error messages. Explain the problem, the fix and the checks you ran in your pull request. Update both README files for user-facing changes. Include a regression test when it protects against the reported issue. Contributions are submitted under [Apache-2.0](LICENSE) unless expressly agreed otherwise. Retain the copyright and license of any third-party source or asset.
+For a change, start a focused branch from the current `main` branch. Provide French, English, Spanish and Simplified Chinese text for the Windows interface, including error messages. Explain the problem, the fix and the checks you ran in your pull request. Update both README files for user-facing changes. Include a regression test when it protects against the reported issue. Contributions are submitted under [Apache-2.0](LICENSE) unless expressly agreed otherwise. Retain the copyright and license of any third-party source or asset.
 
 ## Tests
 
@@ -52,7 +52,7 @@ cargo test --locked --target $target cancellation_and_official_update -- --ignor
 
 Consultez les signalements existants avant d’ouvrir un ticket. Précisez la version de l’application, la version de Windows, le format choisi, le résultat attendu et les étapes de reproduction. Utilisez des exemples fictifs ou des contenus que vous êtes autorisé à partager. Masquez les adresses personnelles, chemins locaux, URL privées ou signées, cookies et identifiants dans les journaux et captures.
 
-Créez une branche dédiée à partir de `main`. Conservez l’interface en français et en anglais, messages d’erreur compris et décrivez le problème, la correction et les contrôles réalisés dans votre demande d’intégration. Actualisez les deux README si le comportement visible change. Ajoutez un test de régression adapté à l’anomalie. Sauf accord exprès différent, les contributions sont soumises sous [licence Apache-2.0](LICENSE). Conservez les mentions et licences des tiers.
+Créez une branche dédiée à partir de `main`. Conservez l’interface en français, anglais, espagnol et chinois simplifié, messages d’erreur compris et décrivez le problème, la correction et les contrôles réalisés dans votre demande d’intégration. Actualisez les deux README si le comportement visible change. Ajoutez un test de régression adapté à l’anomalie. Sauf accord exprès différent, les contributions sont soumises sous [licence Apache-2.0](LICENSE). Conservez les mentions et licences des tiers.
 
 ### Vérifications sous Windows
 
@@ -69,3 +69,17 @@ Les trois tests ignorés par défaut utilisent le dossier absolu `YOUTUBE_TEST_T
 - **Annulation et mise à jour**. Ce test utilise GitHub, une copie temporaire de yt-dlp et un flux synthétique créé par FFmpeg. Il suffit de définir `YOUTUBE_TEST_TOOLS` pour l’exécuter seul.
 
 Les conditions d’accès et les flux disponibles sur YouTube peuvent évoluer. Indiquez la date, les versions et le résultat des essais en évitant les données privées.
+
+
+
+## Windows packages / Distribution Windows
+
+For local packaging, use PowerShell 7, NSIS 3.11 and a fresh staging directory. From the repository root, after building the release, run the following command with absolute paths in the four variables. `$tools` holds the verified tools, `$notices` their corresponding notice files, and `$nsis` the directory containing makensis.exe. `$stage` must not exist yet.
+
+Après compilation, exécutez cette commande depuis la racine du dépôt. Définissez les quatre chemins absolus pour les outils vérifiés, leurs mentions, le dossier NSIS et une destination de préparation neuve. Pour les essais privés, vérifiez l’archive extraite et l’installation fichier par fichier, puis contrôlez la mise à jour et la désinstallation. Ne déposez aucun binaire dans Git.
+
+```powershell
+./packaging/build.ps1 -Staging $stage -Binary "$PWD/target/x86_64-pc-windows-gnullvm/release/telechargeur-youtube.exe" -Tools $tools -Notices $notices -NSIS $nsis
+```
+
+Prepare complete corresponding source and verify all bundled notices before distributing helper binaries. See [component terms](licences/COMPOSANTS.md).

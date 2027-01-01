@@ -1,0 +1,11 @@
+YouTube Portable 1.0.3 — Windows 10 / 11 x64
+
+FR — Extrayez tout le ZIP avant d’ouvrir YouTube-Portable.exe. Gardez le dossier outils à côté du programme. Utilisez le menu de langue en haut à droite. Collez le lien, cliquez sur Analyser, choisissez une résolution puis téléchargez en MP4. Utilisez uniquement des vidéos dont vous êtes autorisé à conserver une copie.
+
+EN — Extract the entire ZIP before opening YouTube-Portable.exe. Keep the outils folder next to the program. Select English at the top right. Paste a link, click Analyze, choose a resolution and download the MP4. Only save videos you are authorized to download.
+
+ES — Extrae el ZIP completo antes de abrir YouTube-Portable.exe. Mantén la carpeta outils junto al programa. Selecciona Español arriba a la derecha. Pega el enlace, pulsa Analizar, elige la resolución y descarga el MP4. Descarga solo vídeos que tengas permiso para guardar.
+
+简体中文 — 完整解压 ZIP 后再打开 YouTube-Portable.exe。请将 outils 文件夹与程序放在同一目录下。在右上角选择简体中文。粘贴链接，点击“分析”，选择分辨率，然后下载 MP4。请仅下载您获准保存的视频。
+
+Licences / Licenses / Licencias / 许可证 : LICENSE, NOTICE, licences/COMPOSANTS.md

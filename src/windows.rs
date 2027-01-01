@@ -37,13 +37,12 @@ pub fn desktop() -> io::Result<PathBuf> {
         let status = SHGetKnownFolderPath(&FOLDERID_Desktop, 0, null_mut(), &mut path);
         if status < 0 {
             CoTaskMemFree(path.cast());
-            return Err(io::Error::other(
-                if Language::current() == Language::English {
-                    format!("Windows desktop unavailable ({status:#x})")
-                } else {
-                    format!("Bureau Windows inaccessible ({status:#x})")
-                },
-            ));
+            return Err(io::Error::other(match Language::current() {
+                Language::French => format!("Bureau Windows inaccessible ({status:#x})"),
+                Language::English => format!("Windows desktop unavailable ({status:#x})"),
+                Language::Spanish => format!("Escritorio de Windows no disponible ({status:#x})"),
+                Language::SimplifiedChinese => format!("无法访问 Windows 桌面 ({status:#x})"),
+            }));
         }
         let length = (0..).take_while(|&index| *path.add(index) != 0).count();
         let result = PathBuf::from(std::ffi::OsString::from_wide(std::slice::from_raw_parts(
@@ -59,17 +58,20 @@ pub fn choose_folder() -> io::Result<Option<PathBuf>> {
     unsafe {
         let result = CoInitializeEx(null(), COINIT_APARTMENTTHREADED as u32);
         if result < 0 {
-            return Err(io::Error::other(
-                if Language::current() == Language::English {
-                    format!("Folder picker unavailable ({result:#x})")
-                } else {
-                    format!("Sélecteur de dossier indisponible ({result:#x})")
-                },
-            ));
+            return Err(io::Error::other(match Language::current() {
+                Language::French => format!("Sélecteur de dossier indisponible ({result:#x})"),
+                Language::English => format!("Folder picker unavailable ({result:#x})"),
+                Language::Spanish => {
+                    format!("No se puede abrir el selector de carpetas ({result:#x})")
+                }
+                Language::SimplifiedChinese => format!("无法打开文件夹选择器 ({result:#x})"),
+            }));
         }
         let title = wide(tr(
             "Choisir le dossier de destination",
             "Choose destination folder",
+            "Elegir carpeta de destino",
+            "选择保存文件夹",
         ));
         let browse = BROWSEINFOW {
             hwndOwner: GetActiveWindow(),
@@ -85,6 +87,8 @@ pub fn choose_folder() -> io::Result<Option<PathBuf>> {
             Err(io::Error::other(tr(
                 "Le dossier choisi est inaccessible ou son chemin est trop long.",
                 "The selected folder is inaccessible or its path is too long.",
+                "La carpeta no es accesible o su ruta es demasiado larga.",
+                "无法访问文件夹或路径过长。",
             )))
         } else {
             let length = path
@@ -180,6 +184,8 @@ impl Job {
                     return Err(io::Error::other(tr(
                         "Le thread du composant est introuvable.",
                         "Component thread not found.",
+                        "No se encuentra el hilo del componente.",
+                        "找不到组件线程。",
                     )));
                 }
             }
@@ -294,13 +300,12 @@ pub fn https_get(
             null_mut(),
         ))?;
         if status != 200 {
-            return Err(io::Error::other(
-                if Language::current() == Language::English {
-                    format!("The server returned HTTP {status}.")
-                } else {
-                    format!("Le serveur a répondu HTTP {status}.")
-                },
-            ));
+            return Err(io::Error::other(match Language::current() {
+                Language::French => format!("Le serveur a répondu HTTP {status}."),
+                Language::English => format!("The server returned HTTP {status}."),
+                Language::Spanish => format!("El servidor devolvió HTTP {status}."),
+                Language::SimplifiedChinese => format!("服务器返回 HTTP {status}。"),
+            }));
         }
         let mut bytes = 0usize;
         let mut buffer = [0u8; 32768];
@@ -323,6 +328,8 @@ pub fn https_get(
                 return Err(io::Error::other(tr(
                     "La réponse dépasse la taille autorisée.",
                     "The response exceeded the size limit.",
+                    "La respuesta supera el tamaño permitido.",
+                    "响应超出大小限制。",
                 )));
             }
             writer.write_all(&buffer[..read as usize])?;

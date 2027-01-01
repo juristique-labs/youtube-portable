@@ -35,7 +35,12 @@ impl Output {
         match self {
             Self::Mp4 => "MP4",
             Self::WebM => "WebM",
-            Self::Mp3 => tr("MP3 · Audio seul", "MP3 · Audio only"),
+            Self::Mp3 => tr(
+                "MP3 · Audio seul",
+                "MP3 · Audio only",
+                "MP3 · Solo audio",
+                "MP3 · 仅音频",
+            ),
             Self::Resolve => "MP4 · DaVinci Resolve",
         }
     }

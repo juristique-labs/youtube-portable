@@ -36,6 +36,20 @@ fn style(ctx: &egui::Context) {
     visuals.selection.stroke.color = INK;
     visuals.hyperlink_color = ACCENT;
     ctx.set_visuals(visuals);
+    let mut fonts = egui::FontDefinitions::default();
+    fonts.font_data.insert(
+        "cjk".into(),
+        egui::FontData::from_static(include_bytes!(
+            "../licences/fonts/NotoSansCJKsc-Regular.otf"
+        ))
+        .into(),
+    );
+    fonts
+        .families
+        .entry(egui::FontFamily::Proportional)
+        .or_default()
+        .push("cjk".into());
+    ctx.set_fonts(fonts);
 }
 pub fn run() -> eframe::Result {
     let options = eframe::NativeOptions {
@@ -95,12 +109,19 @@ impl App {
         let desktop = match windows::desktop() {
             Ok(path) => Some(path),
             Err(error) => {
-                preference_notice = Some(if Language::current() == Language::English {
-                    format!("Windows desktop unavailable. Choose a destination folder. ({error})")
-                } else {
-                    format!(
+                preference_notice = Some(match Language::current() {
+                    Language::French => format!(
                         "Bureau Windows introuvable. Choisissez un dossier de destination. ({error})"
-                    )
+                    ),
+                    Language::English => format!(
+                        "Windows desktop unavailable. Choose a destination folder. ({error})"
+                    ),
+                    Language::Spanish => format!(
+                        "Escritorio de Windows no disponible. Elige una carpeta de destino. ({error})"
+                    ),
+                    Language::SimplifiedChinese => {
+                        format!("无法访问 Windows 桌面。请选择保存文件夹。({error})")
+                    }
                 });
                 None
             }
@@ -146,6 +167,8 @@ impl App {
             Err(_) => self.report_error(tr(
                 "Impossible de lire une adresse dans le presse-papiers.",
                 "Cannot read an address from the clipboard.",
+                "No se puede leer el enlace del portapapeles.",
+                "无法读取剪贴板中的链接。",
             )),
         }
     }
@@ -156,6 +179,8 @@ impl App {
             self.report_error(tr(
                 "Le texte du presse-papiers est trop long pour être une URL YouTube.",
                 "The clipboard text is too long to be a YouTube URL.",
+                "El texto del portapapeles es demasiado largo para ser una URL de YouTube.",
+                "剪贴板中的文字过长，无法作为 YouTube 链接。",
             ));
             return;
         }
@@ -179,7 +204,7 @@ impl App {
             self.operation = Some(tools.start(context.clone(), task));
             self.notice = None;
             self.operation_warning = None;
-            self.phase = tr("Préparation…", "Preparing…");
+            self.phase = tr("Préparation…", "Preparing…", "Preparando…", "正在准备…");
             self.progress = Progress::default();
         }
     }
@@ -212,32 +237,22 @@ impl App {
                         Ok(Outcome::Saved(path)) => {
                             self.notice = Some((
                                 SUCCESS,
-                                if Language::current() == Language::English {
-                                    format!("File saved\n{}", path.display())
-                                } else {
-                                    format!("Fichier enregistré\n{}", path.display())
-                                },
+                                match Language::current(){Language::French=>format!("Fichier enregistré\n{}", path.display()),Language::English=>format!("File saved\n{}", path.display()),Language::Spanish=>format!("Archivo guardado\n{}", path.display()),Language::SimplifiedChinese=>format!("文件已保存\n{}", path.display()),},
                             ))
                         }
                         Ok(Outcome::Updated(true)) => self.notice = Some((
                             SUCCESS,
-                            tr(
-                                "yt-dlp a été mis à jour. L’empreinte officielle a été vérifiée.",
-                                "yt-dlp updated successfully. The official checksum was verified.",
-                            )
+                            tr("yt-dlp a été mis à jour. L’empreinte officielle a été vérifiée.", "yt-dlp updated successfully. The official checksum was verified.", "yt-dlp se ha actualizado. Se ha verificado la suma de comprobación oficial.", "yt-dlp 已更新，官方校验值验证通过。")
                             .into(),
                         )),
                         Ok(Outcome::Updated(false)) => {
                             self.notice = Some((
                                 SUCCESS,
-                                tr(
-                                    "yt-dlp est déjà à jour. L’empreinte officielle correspond.",
-                                    "yt-dlp is up to date. The official checksum matches.",
-                                )
+                                tr("yt-dlp est déjà à jour. L’empreinte officielle correspond.", "yt-dlp is up to date. The official checksum matches.", "yt-dlp ya está actualizado. La suma de comprobación oficial coincide.", "yt-dlp 已是最新版本，官方校验值一致。")
                                 .into(),
                             ))
                         }
-                        Err(error) if error == tr("Opération annulée.", "Operation cancelled.") => {
+                        Err(error) if error == tr("Opération annulée.", "Operation cancelled.", "Operación cancelada.", "操作已取消。") => {
                             self.notice = Some((SECONDARY, error))
                         }
                         Err(error) => self.report_error(error),
@@ -249,6 +264,8 @@ impl App {
                     self.report_error(tr(
                         "Le traitement s’est arrêté de manière inattendue.",
                         "Processing stopped unexpectedly.",
+                        "El proceso se ha detenido de forma inesperada.",
+                        "处理意外终止。",
                     ));
                 }
                 Err(TryRecvError::Empty) => break,
@@ -279,29 +296,53 @@ impl App {
                     let duration = video
                         .duration
                         .map(duration_label)
-                        .unwrap_or_else(|| tr("inconnue", "unknown").into());
+                        .unwrap_or_else(|| tr("inconnue", "unknown", "desconocida", "未知").into());
                     ui.label(
-                        RichText::new(if Language::current() == Language::English {
-                            format!("Duration: {duration}")
-                        } else {
-                            format!("Durée : {duration}")
+                        RichText::new(match Language::current() {
+                            Language::French => format!("Durée : {duration}"),
+                            Language::English => format!("Duration: {duration}"),
+                            Language::Spanish => format!("Duración: {duration}"),
+                            Language::SimplifiedChinese => format!("时长：{duration}"),
                         })
                         .color(SECONDARY),
                     );
                     if thumbnail.is_none() {
                         ui.label(
-                            RichText::new(tr("Miniature indisponible", "Thumbnail unavailable"))
-                                .color(SECONDARY),
+                            RichText::new(tr(
+                                "Miniature indisponible",
+                                "Thumbnail unavailable",
+                                "Miniatura no disponible",
+                                "无法显示缩略图",
+                            ))
+                            .color(SECONDARY),
                         );
                     }
                 } else if self.probing.is_some() {
-                    heading(ui, tr("Analyse de la vidéo…", "Analyzing video…"));
+                    heading(
+                        ui,
+                        tr(
+                            "Analyse de la vidéo…",
+                            "Analyzing video…",
+                            "Analizando el vídeo…",
+                            "正在分析视频…",
+                        ),
+                    );
                 } else {
-                    heading(ui, tr("Aperçu de la vidéo", "Video preview"));
+                    heading(
+                        ui,
+                        tr(
+                            "Aperçu de la vidéo",
+                            "Video preview",
+                            "Vista previa del vídeo",
+                            "视频预览",
+                        ),
+                    );
                     ui.label(
                         RichText::new(tr(
                             "Le titre, la durée et la miniature apparaîtront après l’analyse.",
                             "The title, duration and thumbnail will appear after analysis.",
+                            "El título, la duración y la miniatura aparecerán tras el análisis.",
+                            "分析后将显示标题、时长和缩略图。",
                         ))
                         .color(SECONDARY),
                     );
@@ -328,7 +369,15 @@ impl App {
 
     fn format_row(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
-            heading(ui, tr("Options de téléchargement", "Download options"));
+            heading(
+                ui,
+                tr(
+                    "Options de téléchargement",
+                    "Download options",
+                    "Opciones de descarga",
+                    "下载选项",
+                ),
+            );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.spacing_mut().interact_size.y = 32.;
                 ui.visuals_mut().widgets.inactive.weak_bg_fill = TINT;
@@ -348,9 +397,11 @@ impl App {
                     .on_hover_text(tr(
                         "Autres formats et profils",
                         "Other formats and profiles",
+                        "Otros formatos y perfiles",
+                        "更多格式与配置",
                     ));
 
-                ui.label(RichText::new("Format").color(SECONDARY));
+                ui.label(RichText::new(tr("Format", "Format", "Formato", "格式")).color(SECONDARY));
             });
         });
     }
@@ -360,10 +411,14 @@ impl App {
             Output::Resolve => tr(
                 "Réencodage H.264 et AAC pour DaVinci Resolve Studio. Le traitement peut être long.",
                 "Re-encoding to H.264 and AAC for DaVinci Resolve Studio. This may take a while.",
+                "Recodificación en H.264 y AAC para DaVinci Resolve Studio. Puede tardar bastante.",
+                "为 DaVinci Resolve Studio 重新编码为 H.264 和 AAC，可能需要较长时间。",
             ),
             Output::Mp3 => tr(
                 "Extraction de la piste audio seule, sans vidéo.",
                 "Extract audio only, without video.",
+                "Extraer solo el audio, sin vídeo.",
+                "仅提取音频，不包含视频。",
             ),
             _ => return,
         };
@@ -380,13 +435,15 @@ impl App {
             let selected = self.resolution(&available);
             ui.horizontal_wrapped(|ui| {
                 ui.set_min_height(34.);
-                ui.label(tr("Résolution", "Resolution"));
+                ui.label(tr("Résolution", "Resolution", "Resolución", "分辨率"));
                 ui.add_space(6.);
                 if self.video.is_none() {
                     ui.label(
                         RichText::new(tr(
                             "Meilleure qualité disponible après analyse",
                             "Best available quality after analysis",
+                            "La mejor calidad disponible tras el análisis",
+                            "分析后自动选择最佳画质",
                         ))
                         .color(SECONDARY),
                     );
@@ -395,6 +452,8 @@ impl App {
                         RichText::new(tr(
                             "Aucune résolution disponible pour ce format.",
                             "No resolution available for this format.",
+                            "No hay resoluciones disponibles para este formato.",
+                            "此格式没有可用的分辨率。",
                         ))
                         .color(ERROR),
                     );
@@ -427,12 +486,23 @@ impl App {
                 ui.set_width((ui.available_width() - 118.).max(190.));
                 ui.horizontal(|ui| {
                     ui.label(
-                        RichText::new(tr("Dossier de destination", "Destination folder")).strong(),
+                        RichText::new(tr(
+                            "Dossier de destination",
+                            "Destination folder",
+                            "Carpeta de destino",
+                            "保存位置",
+                        ))
+                        .strong(),
                     );
                     if self.preferences.destination.is_some()
                         && self.desktop.is_some()
                         && ui
-                            .link(tr("Rétablir le Bureau", "Reset to Desktop"))
+                            .link(tr(
+                                "Rétablir le Bureau",
+                                "Reset to Desktop",
+                                "Restablecer el escritorio",
+                                "恢复为桌面",
+                            ))
                             .clicked()
                     {
                         self.preferences.destination = None;
@@ -441,7 +511,7 @@ impl App {
                 });
                 if let Some(path) = self.destination() {
                     let path_label = if self.preferences.destination.is_none() {
-                        tr("Bureau", "Desktop").into()
+                        tr("Bureau", "Desktop", "Escritorio", "桌面").into()
                     } else {
                         path.display().to_string()
                     };
@@ -450,7 +520,14 @@ impl App {
                 }
             });
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if button(ui, tr("Choisir…", "Browse…"), true, false).clicked() {
+                if button(
+                    ui,
+                    tr("Choisir…", "Browse…", "Elegir…", "选择…"),
+                    true,
+                    false,
+                )
+                .clicked()
+                {
                     match windows::choose_folder() {
                         Ok(Some(path)) => {
                             self.preferences.destination = Some(path);
@@ -495,7 +572,7 @@ impl App {
                                 .width(100.)
                                 .selected_text(language.name())
                                 .show_ui(ui, |ui| {
-                                    for item in [Language::French, Language::English] {
+                                    for item in Language::ALL {
                                         ui.selectable_value(&mut language, item, item.name());
                                     }
                                 });
@@ -522,7 +599,15 @@ impl App {
     fn source_card(&mut self, ui: &mut egui::Ui, idle: bool, ready: bool, context: &egui::Context) {
         card().show(ui, |ui| {
             ui.set_min_width(ui.available_width());
-            heading(ui, tr("Adresse de la vidéo", "Video URL"));
+            heading(
+                ui,
+                tr(
+                    "Adresse de la vidéo",
+                    "Video URL",
+                    "Enlace del vídeo",
+                    "视频地址",
+                ),
+            );
             ui.add_space(5.);
             ui.horizontal(|ui| {
                 let width = (ui.available_width() - 198.).max(140.);
@@ -532,6 +617,8 @@ impl App {
                         .hint_text(tr(
                             "Collez un lien YouTube ici",
                             "Paste a YouTube link here",
+                            "Pega aquí un enlace de YouTube",
+                            "请在此粘贴 YouTube 链接",
                         ))
                         .desired_width(width - 22.)
                         .margin(egui::Margin::symmetric(10, 9))
@@ -545,7 +632,7 @@ impl App {
                 );
                 if idle {
                     response.context_menu(|ui| {
-                        if ui.button(tr("Coller", "Paste")).clicked() {
+                        if ui.button(tr("Coller", "Paste", "Pegar", "粘贴")).clicked() {
                             self.paste();
                             ui.close();
                         }
@@ -555,12 +642,12 @@ impl App {
                     self.notice = None;
                     self.refresh_url();
                 }
-                if button(ui, tr("Coller", "Paste"), idle, false).clicked() {
+                if button(ui, tr("Coller", "Paste", "Pegar", "粘贴"), idle, false).clicked() {
                     self.paste();
                 }
                 if button(
                     ui,
-                    tr("Analyser", "Analyze"),
+                    tr("Analyser", "Analyze", "Analizar", "分析"),
                     ready && !self.url.trim().is_empty(),
                     true,
                 )
@@ -576,6 +663,8 @@ impl App {
                         self.report_error(tr(
                             "Saisissez une adresse HTTPS vers une vidéo YouTube individuelle.",
                             "Enter an HTTPS link to a single YouTube video.",
+                            "Introduce un enlace HTTPS a un solo vídeo de YouTube.",
+                            "请输入单个 YouTube 视频的 HTTPS 链接。",
                         ));
                     }
                 }
@@ -593,12 +682,24 @@ impl App {
                     ui.spinner();
                 }
                 ui.label(if cancelling {
-                    tr("Annulation en cours…", "Cancelling…")
+                    tr(
+                        "Annulation en cours…",
+                        "Cancelling…",
+                        "Cancelando…",
+                        "正在取消…",
+                    )
                 } else {
                     self.phase
                 });
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if button(ui, tr("Annuler", "Cancel"), !cancelling, false).clicked() {
+                    if button(
+                        ui,
+                        tr("Annuler", "Cancel", "Cancelar", "取消"),
+                        !cancelling,
+                        false,
+                    )
+                    .clicked()
+                    {
                         operation.cancel.store(true, Ordering::Relaxed);
                     }
                 });
@@ -613,21 +714,38 @@ impl App {
             ui.horizontal_wrapped(|ui| {
                 if let Some(speed) = self.progress.bytes_per_second.filter(|_| !cancelling) {
                     let speed = if speed >= 1_048_576.0 {
-                        format!("{:.1} {}", speed / 1_048_576.0, tr("Mio/s", "MiB/s"))
+                        format!(
+                            "{:.1} {}",
+                            speed / 1_048_576.0,
+                            tr("Mio/s", "MiB/s", "MiB/s", "MiB/s")
+                        )
                     } else {
-                        format!("{:.1} {}", speed / 1024.0, tr("Kio/s", "KiB/s"))
+                        format!(
+                            "{:.1} {}",
+                            speed / 1024.0,
+                            tr("Kio/s", "KiB/s", "KiB/s", "KiB/s")
+                        )
                     };
                     ui.label(RichText::new(speed).color(SECONDARY));
                 }
                 if let Some(eta) = self.progress.eta.filter(|_| !cancelling) {
                     ui.label(
-                        RichText::new(if Language::current() == Language::English {
-                            format!("Time left for the current stream · {}", duration_label(eta))
-                        } else {
-                            format!(
+                        RichText::new(match Language::current() {
+                            Language::French => format!(
                                 "Temps restant pour le flux en cours · {}",
                                 duration_label(eta)
-                            )
+                            ),
+                            Language::English => format!(
+                                "Time left for the current stream · {}",
+                                duration_label(eta)
+                            ),
+                            Language::Spanish => format!(
+                                "Tiempo restante del flujo actual · {}",
+                                duration_label(eta)
+                            ),
+                            Language::SimplifiedChinese => {
+                                format!("当前流剩余时间 · {}", duration_label(eta))
+                            }
                         })
                         .color(SECONDARY),
                     );
@@ -636,16 +754,22 @@ impl App {
         }
         if !missing.is_empty() {
             ui.label(
-                RichText::new(if Language::current() == Language::English {
-                    format!(
-                        "Missing components in the outils folder · {}",
-                        missing.join(", ")
-                    )
-                } else {
-                    format!(
+                RichText::new(match Language::current() {
+                    Language::French => format!(
                         "Composants absents du dossier outils · {}",
                         missing.join(", ")
-                    )
+                    ),
+                    Language::English => format!(
+                        "Missing components in the outils folder · {}",
+                        missing.join(", ")
+                    ),
+                    Language::Spanish => format!(
+                        "Faltan componentes en la carpeta outils · {}",
+                        missing.join(", ")
+                    ),
+                    Language::SimplifiedChinese => {
+                        format!("outils 文件夹缺少组件 · {}", missing.join(", "))
+                    }
                 })
                 .color(ERROR),
             );
@@ -672,7 +796,13 @@ impl App {
                 .add_enabled(
                     can_update,
                     egui::Button::new(
-                        RichText::new(tr("Mettre à jour yt-dlp", "Update yt-dlp")).color(SECONDARY),
+                        RichText::new(tr(
+                            "Mettre à jour yt-dlp",
+                            "Update yt-dlp",
+                            "Actualizar yt-dlp",
+                            "更新 yt-dlp",
+                        ))
+                        .color(SECONDARY),
                     )
                     .frame(false),
                 )
@@ -687,10 +817,25 @@ impl App {
                     None
                 };
                 let caption = match self.preferences.output {
-                    Output::Mp4 => tr("Télécharger en MP4", "Download MP4"),
-                    Output::Mp3 => tr("Extraire en MP3", "Extract MP3"),
-                    Output::WebM => tr("Télécharger en WebM", "Download WebM"),
-                    Output::Resolve => tr("Réencoder en MP4", "Re-encode MP4"),
+                    Output::Mp4 => tr(
+                        "Télécharger en MP4",
+                        "Download MP4",
+                        "Descargar MP4",
+                        "下载 MP4",
+                    ),
+                    Output::Mp3 => tr("Extraire en MP3", "Extract MP3", "Extraer MP3", "提取 MP3"),
+                    Output::WebM => tr(
+                        "Télécharger en WebM",
+                        "Download WebM",
+                        "Descargar WebM",
+                        "下载 WebM",
+                    ),
+                    Output::Resolve => tr(
+                        "Réencoder en MP4",
+                        "Re-encode MP4",
+                        "Recodificar MP4",
+                        "重新编码 MP4",
+                    ),
                 };
                 if button(ui, caption, download.is_some(), true).clicked()
                     && let Some(task) = download
@@ -772,7 +917,7 @@ impl eframe::App for App {
                 self.feedback(ui,&missing);
                 self.actions(ui,idle,ready,&context);
                 ui.add_space(6.);
-                            ui.label(RichText::new(tr("Téléchargez uniquement les vidéos dont vous êtes autorisé à conserver une copie.","Only download videos you have permission to save.")).size(12.).color(SECONDARY));
+                            ui.label(RichText::new(tr("Téléchargez uniquement les vidéos dont vous êtes autorisé à conserver une copie.", "Only download videos you have permission to save.", "Descarga solo vídeos que tengas permiso para guardar.", "请仅下载您获准保存的视频。")).size(12.).color(SECONDARY));
             });
         });
     }
@@ -885,7 +1030,7 @@ mod tests {
         ]}"#;
         app.video = Some((id, serde_json::from_str(data).unwrap(), None));
         let initial = Language::current();
-        for language in [Language::French, Language::English] {
+        for language in Language::ALL {
             language.activate();
             app.preferences = Preferences::default();
             assert_eq!(app.resolution(&[480, 1080]), Some(1080));

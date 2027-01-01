@@ -1,10 +1,10 @@
 # Third-party components / Composants tiers
 
-**YouTube Portable 1.0.2** · [English](../README.md) · [Français](../README.fr.md)
+**YouTube Portable 1.0.3** · [English](../README.md) · [Français](../README.fr.md)
 
 ## Installation
 
-The source distribution contains the Rust application, its lockfile and license notices. Install these four independent helper executables yourself. The links point to the distributors of the versions used for verification. Check the SHA-256 of each download **before extracting or running it**. Each archive hash covers the original ZIP.
+The source ZIP requires a separate installation of these four tools. Both Windows packages include them. The links point to the distributors of the versions used for verification. Check the SHA-256 of each download **before extracting or running it**. Each archive hash covers the original ZIP.
 
 1. Choose a writable folder for the program. Create `outils` beside `telechargeur-youtube.exe`.
 2. Copy `yt-dlp.exe` there. Extract `ffmpeg.exe` and `ffprobe.exe` from the **bin** directory in the Gyan Essentials ZIP and `deno.exe` from the Deno ZIP into the same `outils` folder.
@@ -12,7 +12,7 @@ The source distribution contains the Rust application, its lockfile and license 
 
 ## Installation FR
 
-La publication fournit les sources de l’application, le verrou Cargo et les notices de licence. Installez séparément les quatre outils ci-dessous. Les liens correspondent aux versions de référence contrôlées. Vérifiez le SHA-256 de chaque téléchargement **avant l’extraction ou l’exécution**. Pour une archive, l’empreinte porte sur le ZIP d’origine.
+Le ZIP source nécessite l’installation séparée des outils. Les deux distributions Windows les incluent. Les liens correspondent aux versions de référence contrôlées. Vérifiez le SHA-256 de chaque téléchargement **avant l’extraction ou l’exécution**. Pour une archive, l’empreinte porte sur le ZIP d’origine.
 
 1. Choisissez un dossier accessible en écriture et créez `outils` à côté de `telechargeur-youtube.exe`.
 2. Copiez-y `yt-dlp.exe`. Extrayez `ffmpeg.exe` et `ffprobe.exe` du dossier **bin** de Gyan Essentials, puis `deno.exe` du ZIP de Deno. Placez les quatre fichiers directement dans `outils`.
@@ -36,7 +36,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\yt-dlp.exe, .\ffmpeg-9.1-essential
 
 The application launches each tool as a separate process. The project’s Apache-2.0 license covers its original work. The upstream terms apply to each tool and its bundled components. These links document installation and provenance. Any future distribution of the binaries requires a review of the exact builds, copyright notices and access to their complete corresponding source.
 
-L’application exécute ces outils dans des processus séparés. Apache-2.0 couvre les contributions originales au projet. Chaque outil et ses composants intégrés gardent leurs propres licences. Pour toute future redistribution des binaires, vérifier les versions exactes, leurs mentions et l’accès à l’intégralité des sources correspondantes.
+L’application exécute ces outils dans des processus séparés. Apache-2.0 couvre les contributions originales au projet. Chaque outil et ses composants intégrés gardent leurs propres licences. Avant toute redistribution publique, vérifier les versions exactes, leurs mentions et l’accès à l’intégralité des sources correspondantes.
 
 | Component / Composant | Role / Fonction | Terms and source / Conditions et sources |
 | --- | --- | --- |
@@ -49,3 +49,12 @@ L’application exécute ces outils dans des processus séparés. Apache-2.0 cou
 The Rust notices reflect the selected Windows target and the scope in `about.toml`. Review additional targets, build dependencies and the licenses for new or modified assets before releasing a binary.
 
 Les notices Rust couvrent la cible Windows et le périmètre défini dans `about.toml`. Avant une diffusion binaire, contrôlez également les dépendances de compilation, les autres cibles éventuelles et les licences des ressources ajoutées ou modifiées.
+
+
+## Windows 1.0.3 · Private validation / Validation privée
+
+- Noto Sans CJK SC Regular, unmodified / sans modification. [Noto CJK](https://github.com/notofonts/noto-cjk/tree/main/Sans/OTF/SimplifiedChinese) · [SIL OFL 1.1](fonts/Noto-CJK-OFL.txt). SHA-256 `2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b`.
+- [NSIS 3.11](https://nsis.sourceforge.io/License), zlib/libpng installer with zlib compression. Licence incluse dans les distributions Windows : NSIS-COPYING.txt.
+- FFmpeg and FFprobe use the same GPLv3 build. The Windows yt-dlp executable includes GPLv3+ components. Deno uses MIT and incorporates V8 and third-party code. See the accompanying notices. [GPLv3 §6](https://www.gnu.org/licenses/gpl-3.0.html#section6).
+- Usage local de validation. Avant de mettre les binaires en ligne, fournir l’accès aux sources correspondantes complètes, y compris les bibliothèques liées et les scripts de construction. Les seuls liens vers les projets ne garantissent pas cette correspondance.
+- Local testing only. Before public redistribution, provide access to complete corresponding source including linked libraries and build scripts. The links above alone do not establish completeness.
