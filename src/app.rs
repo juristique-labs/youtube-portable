@@ -146,7 +146,7 @@ impl App {
             notice: None,
             states: [State::Pending; 4],
             first_check: true,
-            show_setup: true,
+            show_setup: false,
             current_tool: None,
             closing: false,
         }
@@ -208,6 +208,22 @@ impl App {
         }
     }
 
+    fn can_edit_url(&self) -> bool {
+        !self.show_setup && (self.first_check || self.operation.is_none())
+    }
+
+    fn component_status(&mut self, states: [State; 4]) {
+        self.states = states;
+        // Pending entries describe an unfinished scan, not missing files.
+        // A failed guard before a video task invalidates the entire set.
+        if states == [State::Pending; 4]
+            || states.contains(&State::Absent)
+            || states.contains(&State::Rejected)
+        {
+            self.show_setup = true;
+        }
+    }
+
     fn start(&mut self, context: &egui::Context, task: Task) {
         if let Some(tools) = &self.tools {
             self.operation = Some(tools.start(context.clone(), task));
@@ -222,12 +238,7 @@ impl App {
         while let Some(operation) = &self.operation {
             match operation.events.try_recv() {
                 Ok(Event::Current(i)) => self.current_tool = Some(i),
-                Ok(Event::Checked(states)) => {
-                    self.states = states;
-                    if states.contains(&State::Pending) {
-                        self.show_setup = true;
-                    }
-                }
+                Ok(Event::Checked(states)) => self.component_status(states),
                 Ok(Event::Phase(phase)) => {
                     self.phase = phase;
                     self.progress = Progress::default();
@@ -236,6 +247,10 @@ impl App {
                 Ok(Event::Warning(warning)) => self.operation_warning = Some(warning),
                 Ok(Event::Finished(result)) => {
                     self.operation = None;
+                    if self.first_check && result.is_err() {
+                        self.show_setup = true;
+                    }
+                    self.first_check = false;
                     let id = self.probing.take();
                     match result {
                         Ok(Outcome::Video(video, thumbnail)) => {
@@ -268,8 +283,7 @@ impl App {
                             ))
                         }
                         Ok(Outcome::Checked(states)) => {
-                            self.states = states;
-                            self.show_setup = self.show_setup || states != [State::Verified; 4];
+                            self.component_status(states);
                             self.current_tool = None;
                         }
                         Err(error)
@@ -288,6 +302,8 @@ impl App {
                 }
                 Err(TryRecvError::Disconnected) => {
                     self.operation = None;
+                    self.show_setup |= self.first_check;
+                    self.first_check = false;
                     self.probing = None;
                     self.report_error(tr(
                         "Le traitement s’est arrêté de manière inattendue.",
@@ -624,7 +640,13 @@ impl App {
             });
     }
 
-    fn source_card(&mut self, ui: &mut egui::Ui, idle: bool, ready: bool, context: &egui::Context) {
+    fn source_card(
+        &mut self,
+        ui: &mut egui::Ui,
+        editable: bool,
+        ready: bool,
+        context: &egui::Context,
+    ) {
         card().show(ui, |ui| {
             ui.set_min_width(ui.available_width());
             heading(
@@ -640,7 +662,7 @@ impl App {
             ui.horizontal(|ui| {
                 let width = (ui.available_width() - 198.).max(140.);
                 let response = ui.add_enabled(
-                    idle,
+                    editable,
                     egui::TextEdit::singleline(&mut self.url)
                         .hint_text(tr(
                             "Collez un lien YouTube ici",
@@ -658,7 +680,7 @@ impl App {
                     egui::Stroke::new(1.0, if response.has_focus() { ACCENT } else { BORDER }),
                     egui::StrokeKind::Inside,
                 );
-                if idle {
+                if editable {
                     response.context_menu(|ui| {
                         if ui.button(tr("Coller", "Paste", "Pegar", "粘贴")).clicked() {
                             self.paste();
@@ -670,7 +692,7 @@ impl App {
                     self.notice = None;
                     self.refresh_url();
                 }
-                if button(ui, tr("Coller", "Paste", "Pegar", "粘贴"), idle, false).clicked() {
+                if button(ui, tr("Coller", "Paste", "Pegar", "粘贴"), editable, false).clicked() {
                     self.paste();
                 }
                 if button(
@@ -703,10 +725,36 @@ impl App {
     }
 
     fn setup(&mut self, ui: &mut egui::Ui, idle: bool, ctx: &egui::Context) {
+        let ready = idle && self.states == [State::Verified; 4];
         card().show(ui,|ui|{
             ui.set_min_width(ui.available_width());
-            heading(ui,tr("Préparer YouTube Portable","Set up YouTube Portable","Preparar YouTube Portable","设置 YouTube Portable"));
-            ui.label(tr("Ces quatre outils libres sont indépendants. Avec votre accord, seuls les fichiers nécessaires seront récupérés sur GitHub auprès de leurs éditeurs, puis vérifiés localement.","These four open-source tools run separately. With your permission, only required files will be fetched from their publishers on GitHub and verified locally.","Estas cuatro herramientas libres funcionan por separado. Con tu permiso, solo se descargarán los archivos necesarios de sus editores en GitHub y se verificarán localmente.","这四个开源工具独立运行。经您同意后，仅从各发布者的 GitHub 下载所需文件，并在本地验证。"));
+            if ready {
+                heading(ui, tr("Tout est prêt", "All set", "Todo listo", "一切就绪"));
+                ui.add_space(5.);
+                if button(
+                    ui,
+                    tr(
+                        "Continuer vers les téléchargements",
+                        "Continue to downloads",
+                        "Continuar a las descargas",
+                        "继续前往下载页面",
+                    ),
+                    true,
+                    true,
+                ).clicked() {
+                    self.show_setup = false;
+                }
+            } else {
+                heading(ui, tr("Vérification des outils", "Tool check", "Verificación de herramientas", "检查工具"));
+                if idle {
+                    ui.label(tr(
+                        "Un outil manque ou n’a pas pu être vérifié. Réparez les outils depuis GitHub ou choisissez un dossier local.",
+                        "A tool is missing or could not be verified. Repair the tools from GitHub or choose a local folder.",
+                        "Falta una herramienta o no se ha podido verificar. Repara las herramientas desde GitHub o elige una carpeta local.",
+                        "工具缺失或未通过验证。请通过 GitHub 修复工具或选择本地文件夹。",
+                    ));
+                }
+            }
             ui.add_space(6.);
             for (i,t) in catalog().iter().enumerate(){
                 let purpose=match i{
@@ -728,32 +776,36 @@ impl App {
                         ui.label(RichText::new(format!("{}   ·   {}",t.file,t.version)).strong());
                         ui.label(RichText::new(format!("{purpose}   ·   {}",t.vendor)).color(SECONDARY));
                     });
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{
-                        ui.label(RichText::new(label).color(color));
-                    });
+                    ui.label(RichText::new(label).color(color));
                 });
             }
-            ui.add_space(7.);
-            ui.label(RichText::new(tr("Hors ligne : sélectionnez le dossier contenant les quatre fichiers .exe ou les téléchargements officiels (yt-dlp.exe et les deux ZIP). Les versions et empreintes figurent dans components.json.","Offline: choose a folder with the four .exe files or the original downloads (yt-dlp.exe and both ZIPs). See components.json for versions and hashes.","Sin conexión: elige la carpeta con los cuatro .exe o las descargas originales (yt-dlp.exe y los dos ZIP). Consulta versiones y huellas en components.json.","离线安装：选择包含四个 .exe 文件或原始下载文件（yt-dlp.exe 和两个 ZIP）的文件夹。版本和校验值见 components.json。")).color(SECONDARY));
-            ui.add_space(5.);
-            ui.horizontal_wrapped(|ui|{
-                if button(ui,tr("Télécharger et installer les composants","Download and install components","Descargar e instalar los componentes","下载并安装组件"),idle && self.tools.is_some(),true).clicked(){
-                  self.start(ctx,Task::Manage(Mode::Online));
-                }
-                if button(ui,tr("Installation manuelle…","Manual install…","Instalación manual…","手动安装…"),idle,false).clicked(){
-                 match windows::choose_folder(){
-                    Ok(Some(folder))=>self.start(ctx,Task::Manage(Mode::Local(folder))),
-                    Ok(None)=>(),
-                    Err(e)=>self.report_error(e.to_string()),
-                 }
-                }
-                if idle && ui.link(tr("Revérifier","Recheck","Verificar de nuevo","重新检查")).clicked(){
-                    self.start(ctx,Task::Manage(Mode::Check));
-                }
-            });
+            if idle && !ready {
+                ui.add_space(7.);
+                ui.label(RichText::new(tr(
+                    "Hors ligne, choisissez le dossier contenant les quatre exécutables officiels. Les versions et empreintes de référence figurent dans components.json.",
+                    "Offline, choose the folder containing the four official executables. See components.json for reference versions and hashes.",
+                    "Sin conexión, elige la carpeta con los cuatro ejecutables oficiales. Consulta las versiones y las huellas de referencia en components.json.",
+                    "离线修复时，请选择包含四个官方可执行文件的文件夹。参考版本和哈希值见 components.json。",
+                )).color(SECONDARY));
+                ui.add_space(5.);
+                ui.horizontal_wrapped(|ui|{
+                    if button(ui,tr("Réparer depuis GitHub","Repair from GitHub","Reparar desde GitHub","从 GitHub 修复"),self.tools.is_some(),true).clicked(){
+                        self.start(ctx,Task::Manage(Mode::Online));
+                    }
+                    if button(ui,tr("Choisir un dossier…","Choose folder…","Elegir carpeta…","选择文件夹…"),self.tools.is_some(),false).clicked(){
+                        match windows::choose_folder(){
+                            Ok(Some(folder))=>self.start(ctx,Task::Manage(Mode::Local(folder))),
+                            Ok(None)=>(),
+                            Err(e)=>self.report_error(e.to_string()),
+                        }
+                    }
+                    if ui.link(tr("Revérifier","Recheck","Volver a verificar","重新检查")).clicked(){
+                        self.start(ctx,Task::Manage(Mode::Check));
+                    }
+                });
+            }
         });
-        if idle
-            && self.states == [State::Verified; 4]
+        if ready
             && ui
                 .link(tr(
                     "Importer une mise à jour yt-dlp signée…",
@@ -776,12 +828,6 @@ impl App {
             ui.label(RichText::new(&catalog()[i].file).strong());
         }
         self.feedback(ui);
-        if idle
-            && self.states == [State::Verified; 4]
-            && button(ui, tr("Retour", "Back", "Volver", "返回"), true, false).clicked()
-        {
-            self.show_setup = false
-        }
     }
 
     fn feedback(&mut self, ui: &mut egui::Ui) {
@@ -952,7 +998,7 @@ impl App {
 
 impl eframe::App for App {
     fn raw_input_hook(&mut self, _ctx: &egui::Context, input: &mut egui::RawInput) {
-        if self.operation.is_none() {
+        if self.can_edit_url() {
             input.events.retain(|event| {
                 if let egui::Event::Paste(text) = event {
                     self.paste_url(text);
@@ -966,9 +1012,7 @@ impl eframe::App for App {
 
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.read_events(ctx);
-        if self.first_check {
-            self.first_check = false;
-            self.show_setup = false;
+        if self.first_check && self.operation.is_none() && self.tools.is_some() {
             self.start(ctx, Task::Manage(Mode::Check));
         }
         if ctx.input(|input| input.viewport().close_requested())
@@ -1000,7 +1044,7 @@ impl eframe::App for App {
                     self.setup(ui,idle,&context);
                     return;
                 }
-                self.source_card(ui,idle,ready,&context);
+                self.source_card(ui,self.can_edit_url(),ready,&context);
                 ui.add_space(9.);
                 self.settings_panel(ui,idle);
                 ui.add_space(9.);
@@ -1093,6 +1137,29 @@ mod tests {
     use super::*;
 
     #[test]
+    fn startup_stays_on_the_url_until_a_fault_is_found() {
+        let mut app = App::new();
+        assert!(app.can_edit_url());
+        for i in 0..4 {
+            let mut states = app.states;
+            states[i] = State::Verified;
+            app.component_status(states);
+            assert!(!app.show_setup);
+        }
+        app.first_check = false;
+        app.component_status([State::Pending; 4]);
+        assert!(app.show_setup);
+        app.show_setup = false;
+        for issue in [State::Absent, State::Rejected] {
+            app.component_status([State::Verified, issue, State::Pending, State::Pending]);
+            assert!(app.show_setup);
+            app.component_status([State::Verified; 4]);
+            assert!(app.show_setup);
+            app.show_setup = false;
+        }
+    }
+
+    #[test]
     fn clipboard_shortcut_replaces_the_address_without_starting_a_download() {
         use eframe::App as _;
         let mut app = App::new();
@@ -1108,7 +1175,7 @@ mod tests {
     }
 
     #[test]
-    fn both_languages_keep_the_same_stream_selection_and_download_options() {
+    fn all_languages_keep_the_same_stream_selection_and_download_options() {
         let mut app = App::new();
         app.desktop = Some(PathBuf::from("Videos"));
         let id = VideoId::parse("https://youtu.be/ExampleID01").unwrap();

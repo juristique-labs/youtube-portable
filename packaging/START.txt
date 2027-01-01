@@ -1,8 +1,8 @@
-YouTube Portable 1.0.5 • Windows 10/11 x64
+YouTube Portable 1.0.6 • Windows 10/11 x64 • Validation interne / Internal testing / Pruebas internas / 内部测试
 
-FR — Extrayez tout le ZIP puis lancez YouTube-Portable.exe. Aucun outil tiers n’est fourni. Au premier lancement, autorisez le téléchargement depuis les éditeurs ou sélectionnez un dossier local contenant les fichiers officiels. Gardez le dossier outils à côté du programme. Le sélecteur de langue est en haut à droite. Téléchargez uniquement les vidéos autorisées.
-EN — Extract the complete ZIP before opening YouTube-Portable.exe. Third-party tools are not bundled. At first launch, approve the direct downloads from the vendors or select a local folder with the official files. Keep the outils folder beside the application. Select your language at the top right. Save only videos you have permission to download.
-ES — Extrae todo el ZIP antes de abrir YouTube-Portable.exe. No se incluyen las herramientas de terceros. Autoriza las descargas oficiales al inicio o elige una carpeta local con los archivos originales. Conserva la carpeta outils junto al programa. Cambia el idioma arriba a la derecha. Descarga solo vídeos autorizados.
-简体中文 — 完整解压 ZIP 后打开 YouTube-Portable.exe。软件不附带第三方工具。首次使用时，请允许从官方来源下载，或选择存放官方文件的本地文件夹。请将 outils 文件夹与程序保存在一起。可在右上角切换语言。请仅下载获准保存的视频。
+FR — Extrayez tout le ZIP, puis ouvrez YouTube-Portable.exe. Gardez le dossier outils à ses côtés. Collez le lien et cliquez sur Analyser une fois le contrôle local terminé. MP4 est sélectionné par défaut. Utilisez uniquement des contenus autorisés. Ne redistribuez pas cette copie.
+EN — Extract the full ZIP and launch YouTube-Portable.exe. Keep outils next to it. Paste the link and select Analyze once the local check finishes. MP4 is the default. Save authorized content only. Do not redistribute.
+ES — Extrae todo el ZIP y abre YouTube-Portable.exe. Conserva la carpeta outils junto al programa. Pega el enlace y pulsa Analizar tras la verificación local. MP4 es el formato predeterminado. Descarga solo contenido autorizado. No redistribuyas esta copia.
+简体中文 — 完整解压 ZIP 并打开 YouTube-Portable.exe。请保留同目录下的 outils 文件夹。粘贴链接，本地检查完成后点击“分析”。默认格式为 MP4。请仅下载获准保存的内容。请勿分发此测试版本。
 
 components.json · licences/COMPOSANTS.md · NOTICE · LICENSE

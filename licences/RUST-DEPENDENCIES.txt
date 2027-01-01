@@ -1,4 +1,4 @@
-YouTube Portable 1.0.5 | Rust dependency licenses | Licences des dépendances Rust
+YouTube Portable 1.0.6 | Rust dependency licenses | Licences des dépendances Rust
 x86_64-pc-windows-gnullvm | Cargo.lock | cargo-about 0.9.3 | about.toml
 External packages selected for this target. Build and development dependencies are excluded.
 Paquets tiers retenus pour cette cible, hors dépendances de compilation et de développement.

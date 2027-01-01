@@ -74,12 +74,12 @@ Les conditions d’accès et les flux disponibles sur YouTube peuvent évoluer. 
 
 ## Windows packages / Distribution Windows
 
-For local packaging, use PowerShell 7, NSIS 3.11 and a fresh staging directory. From the repository root, after building the release, run the following command with absolute paths in the two variables. ``$nsis` the directory containing makensis.exe. `$stage` must not exist yet.
+For internal builds, use PowerShell 7, NSIS 3.11 and a fresh staging directory. Set $tools to the private directory of four qualified executables. Never commit that directory.
 
-Après compilation, exécutez cette commande depuis la racine du dépôt. Définissez les deux chemins absolus pour le dossier NSIS et une destination de préparation neuve. Pour les essais privés, vérifiez l’archive extraite et l’installation fichier par fichier, puis contrôlez la mise à jour et la désinstallation. Ne déposez aucun binaire dans Git.
+Après compilation, fournissez les chemins absolus du dossier NSIS, des quatre outils contrôlés et d’un dossier de préparation inexistant. Ne placez aucun moteur dans Git.
 
 ```powershell
-./packaging/build.ps1 -Staging $stage -Binary "$PWD/target/x86_64-pc-windows-gnullvm/release/telechargeur-youtube.exe" -NSIS $nsis
+./packaging/build.ps1 -Staging $stage -Binary "$PWD/target/x86_64-pc-windows-gnullvm/release/telechargeur-youtube.exe" -NSIS $nsis -Tools $tools
 ```
 
-Prepare complete corresponding source and verify all bundled notices before distributing helper binaries. See [component terms](licences/COMPOSANTS.md).
+Keep the full packages private until corresponding source and notices are validated. See [component terms](licences/COMPOSANTS.md). Optional Authenticode: pass -SigningThumbprint and -TimestampUrl (HTTPS) only after approval. SignTool signs the application before packaging and the installer afterward. Re-test both artifacts and regenerate checksums.

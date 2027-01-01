@@ -1,54 +1,62 @@
-# Third-party components / Composants tiers
+# YouTube Portable 1.0.6 — Composants / Components
 
-**YouTube Portable 1.0.5** · [English](../README.md) · [Français](../README.fr.md)
+**Validation interne uniquement · Internal testing only · Solo pruebas internas · 仅供内部测试**
 
-## Installation
+Les quatre exécutables sont déjà dans le dossier `outils`. Conservez ce dossier avec le programme. Au premier lancement, aucune installation séparée n'est nécessaire. En cas d'erreur, choisissez la réparation locale avec les exécutables ou téléchargements de référence, ou autorisez un nouveau téléchargement. Les versions et empreintes de contrôle sont fixées à la compilation. [components.json](../components.json) est leur copie lisible.
 
-The Windows installer and portable ZIP both omit all four tools. Select the component installation button to retrieve the following files from the vendors. To work offline, select a local folder containing the three original downloads listed below or all four extracted executables. Use a writable directory and a regular Windows account. The application checks each component against its embedded manifest. A separate local copy of components.json documents these checks.
+All four tools are included in `outils`. Keep that folder alongside the application. No separate installation is required for initial use. For repair, select the official local files or approve the download. The application uses the embedded catalogue.
 
-Les deux paquets Windows excluent les quatre outils. Cliquez sur « Télécharger et installer les composants » pour les obtenir auprès de leurs distributeurs. Hors connexion, choisissez un dossier contenant les trois téléchargements d’origine ci-dessous ou les quatre exécutables extraits. Utilisez un dossier accessible en écriture et un compte Windows ordinaire. Le manifeste intégré fixe les empreintes des fichiers et des exécutables. Le fichier components.json en donne une copie consultable.
+Los cuatro programas se incluyen en `outils`. Mantenga esa carpeta junto a la aplicación. Para reparar, seleccione los archivos oficiales locales o autorice la descarga.
 
-| Component / Composant | Download / Téléchargement | SHA-256 |
-| --- | --- | --- |
-| yt-dlp 2026.11.23 | [yt-dlp.exe](https://github.com/yt-dlp/yt-dlp/releases/download/2026.11.23/yt-dlp.exe) | `622ed48023cac1daa52a3bf3a6ac38f03514de214b5f0fa069389fd0f6d17e5c` |
-| FFmpeg + FFprobe 9.1 | [Gyan Essentials x64 ZIP](https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip) | `b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd` |
-| Deno 2.9.8 | [Deno Windows x64 ZIP](https://github.com/denoland/deno/releases/download/v2.9.8/deno-x86_64-pc-windows-msvc.zip) | `cba84b26e0df5ae7f74fc66b86a95b866872a86292ebd84fa1e959927edd93bf` |
+四个工具已包含在 `outils` 文件夹中。请将该文件夹与主程序放在一起。修复时可选择本地官方文件，或授权下载。
 
-From the folder containing the downloads, compare the output to the table. If it differs, obtain the correct artifact from the publisher. Only use versions accepted by the application.
+## Distributions Windows x64 / Windows x64 distributions
 
-Depuis le dossier des téléchargements, comparez le résultat avec le tableau. En cas d’écart, récupérez le fichier correspondant chez l’éditeur. Utilisez uniquement les versions acceptées par le programme.
+Les fichiers tiers sont des programmes autonomes non modifiés. Le code original de YouTube Portable est sous [Apache 2.0](../LICENSE). Les outils s'exécutent séparément par ligne de commande et communiquent par fichiers et flux standard. Ils conservent leurs licences. The original Rust application is licensed separately. Third-party programs are supplied as independent, unmodified executables, each under its own terms.
 
-```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\yt-dlp.exe, .\ffmpeg-9.1-essentials_build.zip, .\deno-x86_64-pc-windows-msvc.zip
+| Programme / Program | Distribution | Fonction / Purpose | Licence / License |
+|---|---|---|---|
+| yt-dlp.exe | yt-dlp 2026.11.23 | Analyse et téléchargement / Analyse and download | GPL-3.0-or-later |
+| ffmpeg.exe | Gyan Essentials 9.1 | Assemblage et conversion / Muxing and conversion | GPLv3 |
+| ffprobe.exe | Gyan Essentials 9.1 | Contrôle des flux / Stream inspection | GPLv3 |
+| deno.exe | Deno Land 2.9.8 | Moteur JavaScript local / Local JavaScript runtime | MIT + V8, TypeScript et tiers / third parties |
+
+SHA-256 des fichiers dans `outils` / SHA-256 of the bundled executables:
+
+```text
+622ed48023cac1daa52a3bf3a6ac38f03514de214b5f0fa069389fd0f6d17e5c  yt-dlp.exe
+ed8f66cb877087a96f5bbb40a2944f0e764f2ad8870d5cb647360d912e62bc07  ffmpeg.exe
+df0199f606faa88e9ad192732a7c3987acfb647663534c297772e17730611a08  ffprobe.exe
+924397800533d3eb0ed0c889b20ad70e18b970d93acd8135bc043f425e528266  deno.exe
 ```
 
-## Licenses / Licences
+Téléchargements de référence / Reference downloads:
 
-The application launches each tool as a separate process. The project’s Apache-2.0 license covers its original work. The upstream terms apply to each tool and its bundled components. These links document installation and provenance. Any future distribution of the binaries requires a review of the exact builds, copyright notices and access to their complete corresponding source.
+- [yt-dlp.exe](https://github.com/yt-dlp/yt-dlp/releases/download/2026.11.23/yt-dlp.exe) · SHA-256 622ed48023cac1daa52a3bf3a6ac38f03514de214b5f0fa069389fd0f6d17e5c
+- [ffmpeg-9.1-essentials_build.zip](https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip) · SHA-256 b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd
+- [deno-x86_64-pc-windows-msvc.zip](https://github.com/denoland/deno/releases/download/v2.9.8/deno-x86_64-pc-windows-msvc.zip) · SHA-256 cba84b26e0df5ae7f74fc66b86a95b866872a86292ebd84fa1e959927edd93bf
 
-L’application exécute ces outils dans des processus séparés. Apache-2.0 couvre les contributions originales au projet. Chaque outil et ses composants intégrés gardent leurs propres licences. Avant toute redistribution publique, vérifier les versions exactes, leurs mentions et l’accès à l’intégralité des sources correspondantes.
+Vérification depuis le dossier de l'application / Check from the application folder:
 
-| Component / Composant | Role / Fonction | Terms and source / Conditions et sources |
-| --- | --- | --- |
-| yt-dlp | Video analysis and downloads / Analyse et téléchargement | The main source uses the Unlicense. The official Windows executable includes GPLv3+ components. Le code principal est sous Unlicense et l’exécutable Windows est sous GPLv3 ou ultérieure. [Licensing](https://github.com/yt-dlp/yt-dlp#licensing) · [2026.11.23](https://github.com/yt-dlp/yt-dlp/releases/tag/2026.11.23) · [Third-party notices](https://github.com/yt-dlp/yt-dlp/blob/2026.11.23/THIRD_PARTY_LICENSES.txt) |
-| FFmpeg, FFprobe | Muxing, conversion and stream inspection / Assemblage, conversion et inspection des flux | Gyan Essentials 9.1, GPLv3. [Gyan builds](https://www.gyan.dev/ffmpeg/builds/) · [FFmpeg download page](https://ffmpeg.org/download.html#build-windows) · [FFmpeg source](https://github.com/FFmpeg/FFmpeg/commit/74e4393595) · [Legal terms](https://ffmpeg.org/legal.html) |
-| Deno | Local JavaScript runtime / Moteur JavaScript local | MIT, with separate terms for V8 and other components. V8 et les autres composants ont leurs propres conditions. [Deno 2.9.8](https://github.com/denoland/deno/blob/v2.9.8/LICENSE.md) · [V8](https://github.com/v8/v8/blob/main/LICENSE) |
-| Rust | Windows GUI and processing / Interface Windows et traitements | [Rust and standard library](https://github.com/rust-lang/rust/tree/1.100.1/LICENSES) · [Dependency notices / Notices des dépendances](RUST-DEPENDENCIES.txt) · [License policy / Configuration](../about.toml) |
-| Fonts / Polices | Embedded egui fonts / Polices intégrées à egui | [Hack](fonts/Hack-Regular.txt) · [egui icons](fonts/egui-icons.txt) · [Emoji Icon Font](fonts/emoji-icon-font-mit-license.txt) · [Noto Emoji (OFL)](fonts/OFL.txt) · [Ubuntu Light (UFL)](fonts/UFL.txt) |
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath .\outils\yt-dlp.exe, .\outils\ffmpeg.exe, .\outils\ffprobe.exe, .\outils\deno.exe | Format-List Path,Hash
+```
 
-The Rust notices reflect the selected Windows target and the scope in `about.toml`. Review additional targets, build dependencies and the licenses for new or modified assets before releasing a binary.
+## Licences et provenance / Licensing and provenance
 
-Les notices Rust couvrent la cible Windows et le périmètre défini dans `about.toml`. Avant une diffusion binaire, contrôlez également les dépendances de compilation, les autres cibles éventuelles et les licences des ressources ajoutées ou modifiées.
-
-
-## Windows 1.0.5 · Windows package notices / Mentions des paquets
-
+- **yt-dlp** · [Code principal](tiers/yt-dlp-LICENSE.txt) sous Unlicense. Le paquet Windows PyInstaller relève de la [GPLv3](tiers/GPL-3.0.txt) ou ultérieure. Voir [mentions des dépendances](tiers/yt-dlp-THIRD_PARTY_LICENSES.txt), [version](https://github.com/yt-dlp/yt-dlp/releases/tag/2026.11.23), [recette Windows](https://github.com/yt-dlp/yt-dlp/blob/2026.11.23/.github/workflows/build.yml) et [exigences](https://github.com/yt-dlp/yt-dlp/tree/2026.11.23/bundle/requirements). The source project's license alone does not cover this bundled executable.
+- **FFmpeg / FFprobe** · Build statique Gyan Essentials. [Notice, configuration et composants](tiers/ffmpeg-Gyan-README.txt), [GPLv3](tiers/GPL-3.0.txt), [licences FFmpeg](tiers/ffmpeg-LICENSE.md), [GPLv2](tiers/ffmpeg-COPYING.GPLv2.txt), [LGPLv2.1](tiers/ffmpeg-COPYING.LGPLv2.1.txt), [LGPLv3](tiers/ffmpeg-COPYING.LGPLv3.txt). [Source FFmpeg](https://github.com/FFmpeg/FFmpeg/commit/74e4393595cf2b5857f0da925c4e0dd74ea306e5) · [Gyan](https://www.gyan.dev/ffmpeg/builds/). The license of the selected build depends on its enabled components.
+- **Deno** · [MIT](tiers/deno-LICENSE.md), [source](https://github.com/denoland/deno/tree/v2.9.8). [V8](tiers/deno-v8-LICENSE.txt) 15.0.245.2 : [V8](tiers/deno-v8-LICENSE.v8.txt), [Strongtalk](tiers/deno-v8-LICENSE.strongtalk.txt), [fdlibm](tiers/deno-v8-LICENSE.fdlibm.txt). [TypeScript](https://github.com/microsoft/TypeScript/tree/v6.0.3) 6.0.3 : [copyright Microsoft](tiers/deno-typescript-NOTICE.txt), [Apache 2.0](tiers/deno-typescript-LICENSE.txt), [mentions tierces](tiers/deno-typescript-ThirdPartyNoticeText.txt).
+- **Rust, LLVM, MinGW-w64** · [Dépendances / Dependencies](RUST-DEPENDENCIES.txt) · [Bibliothèques d'exécution / Runtime](runtime/README.md).
+- **Polices / Fonts** · [Hack](fonts/Hack-Regular.txt), [egui icons](fonts/egui-icons.txt), [Emoji Icon Font](fonts/emoji-icon-font-mit-license.txt), [Noto Emoji](fonts/OFL.txt), [Ubuntu Light](fonts/UFL.txt), [Noto Sans CJK SC Regular](fonts/Noto-CJK-OFL.txt), version intégrée sans modification.
 - Noto Sans CJK SC Regular, unmodified / sans modification. [Noto CJK](https://github.com/notofonts/noto-cjk/tree/main/Sans/OTF/SimplifiedChinese) · [SIL OFL 1.1](fonts/Noto-CJK-OFL.txt). SHA-256 `2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b`.
 - [NSIS 3.11](https://nsis.sourceforge.io/License), zlib/libpng installer with zlib compression. Licence incluse dans les distributions Windows : NSIS-COPYING.txt.
 - yt-dlp public RSA verification key / clé publique RSA de vérification, format BCRYPT_RSAPUBLIC_BLOB, [yt-dlp public key](https://github.com/yt-dlp/yt-dlp/blob/master/public.key). This key authenticates checksum lists. Elle authentifie les listes de sommes de contrôle.
-- The four tools run independently by command line and exchange files and standard streams with the application. No tool code is linked into the GUI. A copy of the complete installed folder could redistribute these tools. Share only the original installer or portable ZIP.
-- Les quatre outils communiquent avec l’application par ligne de commande, fichiers et flux standard. Aucun de ces outils n’est lié au binaire Rust. Une copie du dossier après installation peut redistribuer ces outils. Partagez uniquement les paquets d’origine.
 
-Use only material you are allowed to download and comply with the YouTube terms. This independent project is unaffiliated with YouTube and Google.
+## Sources et statut des essais / Source availability and test status
 
-Respectez les conditions de YouTube et les droits des titulaires des contenus. Ce projet indépendant, sans affiliation avec YouTube ou Google, est réservé aux téléchargements autorisés.
+Ces liens identifient les projets et versions. Ils ne constituent pas une offre de sources correspondantes complètes. Les sources de toutes les bibliothèques liées aux outils GPL et les attributions transitives de Deno restent à valider avant diffusion. Ne pas redistribuer ces paquets d'essai hors de l'équipe de validation.
+
+These references identify upstream projects and versions. They are not a complete corresponding source offer. Full source coverage for the GPL tools and Deno attributions still require verification. Keep both test packages internal.
+
+Respectez les conditions de YouTube et les droits des titulaires des contenus. Ce projet indépendant, sans affiliation avec YouTube ou Google, est réservé aux téléchargements autorisés. Use only material you are authorised to download. This independent project is unaffiliated with YouTube and Google.

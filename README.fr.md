@@ -2,24 +2,24 @@
 
 [English](README.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [Contribuer](CONTRIBUTING.md#contribuer) · [Composants tiers](licences/COMPOSANTS.md#installation-fr)
 
-YouTube Portable 1.0.5 est une application Windows x64 en français, anglais, espagnol et chinois simplifié qui permet d’enregistrer des vidéos YouTube individuelles dont le téléchargement est autorisé. Le projet est publié sous la marque [Juristique®](https://www.juristique.org) et développé au sein de [Juristique Labs](https://github.com/juristique-labs).
+YouTube Portable 1.0.6 est une application Windows x64 en français, anglais, espagnol et chinois simplifié qui permet d’enregistrer des vidéos YouTube individuelles dont le téléchargement est autorisé. Le projet est publié sous la marque [Juristique®](https://www.juristique.org) et développé au sein de [Juristique Labs](https://github.com/juristique-labs).
 
 Cette application indépendante et non officielle est développée sans affiliation avec YouTube ou Google et sans leur approbation. Réservez son usage aux contenus dont le téléchargement respecte les [conditions d’utilisation de YouTube](https://www.youtube.com/static?gl=FR&template=terms), le droit applicable et les autorisations des titulaires des droits. L’accès public à une vidéo ne suffit pas à autoriser son téléchargement.
 
 ## Télécharger pour Windows 10 et 11 · 64 bits
 
-**[Ouvrir les versions disponibles sur GitHub](https://github.com/juristique-labs/youtube-portable/releases)**
+**Paquets complets en validation interne.** La mise en ligne reste soumise à la décision de l’éditeur et aux conditions de redistribution des composants.
 
-Si la version propose les deux fichiers ci-dessous, choisissez-en un seul. Les paquets Windows excluent yt-dlp, FFmpeg, FFprobe et Deno. Le ZIP **Code → Download ZIP** contient les sources.
+Choisissez un seul paquet. Les deux incluent yt-dlp, FFmpeg, FFprobe et Deno. Le ZIP des sources ne contient pas ces programmes.
 
-- **Installation recommandée** — ouvrez `YouTube-Portable-1.0.5-Setup-x64.exe`. Choisissez la langue et, si vous le souhaitez, le raccourci Bureau. Lancez **YouTube Portable** depuis Démarrer. Pour une mise à jour, fermez le logiciel et relancez l’installateur. Les préférences sont conservées. Pour le retirer, utilisez les paramètres Applications de Windows.
-- **Version portable** — faites un clic droit sur `YouTube-Portable-1.0.5-Portable-x64.zip` et choisissez **Extraire tout**. Ouvrez ensuite `YouTube-Portable.exe`. Déplacez le dossier entier, y compris `outils`, si vous changez d’emplacement.
+- **Installation recommandée** — ouvrez `YouTube-Portable-1.0.6-Setup-x64.exe`. Choisissez la langue et, si vous le souhaitez, le raccourci Bureau. Lancez **YouTube Portable** depuis Démarrer. Pour une mise à jour, fermez le logiciel et relancez l’installateur. Les préférences sont conservées. Pour le retirer, utilisez les paramètres Applications de Windows.
+- **Version portable** — faites un clic droit sur `YouTube-Portable-1.0.6-Portable-x64.zip` et choisissez **Extraire tout**. Ouvrez ensuite `YouTube-Portable.exe`. Déplacez le dossier entier, y compris `outils`, si vous changez d’emplacement.
 
 ## Premier lancement
 
-Choisissez **Télécharger et installer les composants** pour récupérer sur GitHub les outils absents ou refusés. En cas d’interruption, relancez l’opération. **Installation manuelle…** accepte un dossier contenant les quatre exécutables listés ci-dessous ou le fichier yt-dlp.exe et les deux ZIP d’origine indiqués dans [components.json](components.json). Respectez les versions indiquées. Choisissez un dossier accessible en écriture et fermez les autres instances avant réparation.
+Collez votre lien dès l’ouverture. La vérification locale se déroule en arrière-plan, sans téléchargement. Quand les quatre outils sont valides, choisissez **Analyser**. MP4 est sélectionné par défaut. La connexion Internet est nécessaire pour consulter et enregistrer une vidéo en ligne.
 
-Pour actualiser yt-dlp, ouvrez **Vérifier les outils** et importez un dossier contenant yt-dlp.exe, SHA2-256SUMS et SHA2-256SUMS.sig issus de la même [version officielle](https://github.com/yt-dlp/yt-dlp/releases). L’application vérifie la signature et l’empreinte. Une autre version de Deno ou FFmpeg nécessite une révision du manifeste intégré.
+En cas de fichier absent ou endommagé, fermez les autres instances. Dans la maintenance, choisissez le dossier `outils` d’une copie saine ou autorisez la récupération des fichiers officiels. Après réparation, cliquez sur **Continuer vers les téléchargements**. Une mise à niveau par l’installateur conserve l’ancien dossier `outils` à côté du nouveau dans une sauvegarde portant le suffixe `.previous-tools`. Conservez-la si elle contient des fichiers personnels. Pour actualiser yt-dlp, importez le dossier contenant yt-dlp.exe, SHA2-256SUMS et SHA2-256SUMS.sig de la même [version officielle](https://github.com/yt-dlp/yt-dlp/releases).
 
 ## Fonctionnalités
 
@@ -44,7 +44,7 @@ cargo build --release --locked --target $target
 cargo test --locked --target $target
 ```
 
-4. Lancez le programme depuis le répertoire release et suivez le guide du premier lancement. Après installation :
+4. Pour une compilation personnelle, préparez ces fichiers dans le dossier de sortie selon [le catalogue](components.json).
 
 ```text
 telechargeur-youtube.exe

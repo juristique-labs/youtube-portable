@@ -37,10 +37,10 @@ VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 Pascal FROMAGER"
 !insertmacro MUI_LANGUAGE "SimpChinese"
 !insertmacro MUI_RESERVEFILE_LANGDLL
 
-LangString Required ${LANG_FRENCH} "Application et notices"
-LangString Required ${LANG_ENGLISH} "Application and notices"
-LangString Required ${LANG_SPANISH} "Aplicación y avisos"
-LangString Required ${LANG_SIMPCHINESE} "应用和许可说明"
+LangString Required ${LANG_FRENCH} "Application, outils et notices"
+LangString Required ${LANG_ENGLISH} "Application, tools and notices"
+LangString Required ${LANG_SPANISH} "Aplicación, herramientas y avisos"
+LangString Required ${LANG_SIMPCHINESE} "应用、工具和许可说明"
 LangString DesktopLink ${LANG_FRENCH} "Raccourci sur le Bureau"
 LangString DesktopLink ${LANG_ENGLISH} "Desktop shortcut"
 LangString DesktopLink ${LANG_SPANISH} "Acceso directo en el escritorio"
@@ -60,6 +60,22 @@ FunctionEnd
 Section "$(Required)"
   SectionIn RO
   SetOutPath "$INSTDIR"
+  ClearErrors
+  ; Keep earlier manual installations and signed imports separate from this bundle.
+  StrCpy $2 ""
+  IfFileExists "$INSTDIR\outils\*.*" 0 installPayload
+  GetTempFileName $2 "$INSTDIR"
+  IfErrors failedBackup
+  Delete "$2"
+  StrCpy $2 "$2.previous-tools"
+  Rename "$INSTDIR\outils" "$2"
+  IfErrors failedBackup
+  DetailPrint "Backup: $2"
+  Goto installPayload
+  failedBackup:
+    SetErrorLevel 1
+    Abort
+  installPayload:
   ClearErrors
   File /r "payload\*"
   File "download.ico"
@@ -110,9 +126,7 @@ Section "Uninstall"
   ${EndIf}
   Delete "$INSTDIR\download.ico"
   ; Settings, videos and files not managed by this installer must survive.
-  ; The application never owns pre-existing manual tools.
-  RMDir "$INSTDIR\outils"
-  ; Preserve manually supplied and downloaded tools.
+  ; Leave previous-tools backups untouched. The manifest removes only named files.
 
   SetOutPath "$TEMP"
   !include "remove-files.nsh"

@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.0.6
+
+- Installation et ZIP Windows x64 complets pour validation interne. Les quatre outils sont fournis, vérifiés et exécutés séparément.
+- Adresse accessible dès l’ouverture, MP4 par défaut. Maintenance réservée à la vérification, à la réparation et aux mises à jour.
+- Installation avec sauvegarde des outils antérieurs et conservation des préférences.
+- Notices des logiciels tiers intégrées. Diffusion publique en attente de validation.
+
 ## 1.0.5
 
 - Nouvelle icône reproductible pour le programme d’installation et les raccourcis Windows.

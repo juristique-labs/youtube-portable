@@ -2,7 +2,10 @@
 param(
     [Parameter(Mandatory)][string]$Staging,
     [Parameter(Mandatory)][string]$Binary,
-    [Parameter(Mandatory)][string]$NSIS
+    [Parameter(Mandatory)][string]$NSIS,
+    [Parameter(Mandatory)][string]$Tools,
+    [string]$SigningThumbprint,
+    [string]$TimestampUrl
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
@@ -21,8 +24,33 @@ Copy-Item "$root\licences\fonts" "$payload\licences" -Recurse
 Copy-Item "$root\NOTICE","$root\LICENSE","$root\README.md","$root\README.fr.md","$root\README.es.md","$root\README.zh-CN.md" $payload
 Copy-Item "$root\packaging\START.txt" $payload
 Copy-Item "$NSIS\COPYING" "$payload\licences\NSIS-COPYING.txt"
-# Fail closed: only the application is executable. Do not copy any staging directory wholesale.
+# Never include a user's entire tools folder. Only the four qualified binaries.
+Copy-Item "$root\licences\tiers" "$payload\licences" -Recurse
+$catalog=(Get-Content "$payload\components.json" -Raw | ConvertFrom-Json)
+$expected=@('yt-dlp.exe','ffmpeg.exe','ffprobe.exe','deno.exe')
+if($catalog.version -ne $version -or $catalog.components.Count -ne 4 -or
+   (Compare-Object $expected $catalog.components.file -CaseSensitive)){throw 'Invalid tool catalogue'}
+New-Item "$payload\outils" -ItemType Directory | Out-Null
+foreach($tool in $catalog.components){
+ $path=Join-Path $Tools $tool.file
+ $item=Get-Item -LiteralPath $path
+ if(($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $item.Length -ne $tool.bytes){throw $path}
+ Copy-Item -LiteralPath $path -Destination "$payload\outils"
+}
+function SignProduct([string]$path){
+ if(!$SigningThumbprint){return}
+ if($SigningThumbprint -notmatch '^[0-9a-fA-F]{40}$' -or $TimestampUrl -notmatch '^https://'){throw 'Signing parameters'}
+ & signtool.exe sign /sha1 $SigningThumbprint /fd SHA256 /tr $TimestampUrl /td SHA256 $path
+ if($LASTEXITCODE -or (Get-AuthenticodeSignature $path).Status -ne 'Valid'){throw 'Signature'}
+}
+SignProduct "$payload\YouTube-Portable.exe"
 function CheckPayload([string]$name,[IO.Stream]$stream){
+ if($name.StartsWith('outils/')){
+    $entry=$catalog.components | Where-Object { "outils/$($_.file)" -ceq $name }
+    if(!$entry -or $stream.Length -ne $entry.bytes -or
+       [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)) -ne $entry.exe_sha256){throw "Unverified tool: $name"}
+    return
+ }
  if($name -notmatch '^(YouTube-Portable\.exe|START\.txt|components\.json|LICENSE|NOTICE|README(?:\.(?:fr|es|zh-CN))?\.md|licences/[a-zA-Z0-9._/-]+\.(?:md|txt|otf))$' -or $name.Contains('..')){throw "Unexpected file: $name"}
  $x=$stream.ReadByte()
  $y=$stream.ReadByte()
@@ -47,6 +75,6 @@ Push-Location $Staging
 try{
  & "$NSIS\makensis.exe" /INPUTCHARSET UTF8 /V2 "/DVERSION=$version" windows.nsi
  if($LASTEXITCODE){throw 'NSIS'}
+ SignProduct "$Staging\$base-Setup-x64.exe"
  [IO.Compression.ZipFile]::CreateFromDirectory($payload,"$Staging\$base-Portable-x64.zip",[IO.Compression.CompressionLevel]::Fastest,$false)
- Get-FileHash "$Staging\$base*"
-}finally{Pop-Location}
+ Get-FileHash "$Staging\$base*"}finally{Pop-Location}

@@ -2,24 +2,24 @@
 
 [Lire en français](README.fr.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [Contributing](CONTRIBUTING.md) · [Third-party components](licences/COMPOSANTS.md)
 
-YouTube Portable 1.0.5 is a Windows x64 desktop application for saving individual YouTube videos you are authorized to download. The interface is available in French, English, Spanish and Simplified Chinese. Published under the [Juristique®](https://www.juristique.org) brand and developed within [Juristique Labs](https://github.com/juristique-labs).
+YouTube Portable 1.0.6 is a Windows x64 desktop application for saving individual YouTube videos you are authorized to download. The interface is available in French, English, Spanish and Simplified Chinese. Published under the [Juristique®](https://www.juristique.org) brand and developed within [Juristique Labs](https://github.com/juristique-labs).
 
 This is an independent, unofficial project with no affiliation with or endorsement by YouTube or Google. Download content only when permitted by the [YouTube Terms of Service](https://www.youtube.com/static?template=terms), applicable law and the rights you hold or have obtained. Public access to a video alone does not grant permission to download it.
 
 ## Download for Windows 10 and 11 · 64-bit
 
-**[Open available releases on GitHub](https://github.com/juristique-labs/youtube-portable/releases)**
+**Internal validation only.** Public distribution requires release approval and compliance with third-party terms.
 
-When the following two downloads are offered, pick one. Both Windows packages exclude yt-dlp, FFmpeg, FFprobe and Deno. **Code → Download ZIP** gives you the source code.
+Choose one package. Both include yt-dlp, FFmpeg, FFprobe and Deno. The source archive excludes their binaries.
 
-- **Recommended installer** — run `YouTube-Portable-1.0.5-Setup-x64.exe`. Pick your language and optionally create a desktop shortcut. Open **YouTube Portable** from Start. To upgrade, close the app and run the new installer. It keeps your settings. To uninstall, use Windows Settings → Apps.
-- **Portable ZIP** — right-click `YouTube-Portable-1.0.5-Portable-x64.zip`, choose **Extract All** and open `YouTube-Portable.exe`. Keep the entire folder together, including `outils`, when moving it.
+- **Recommended installer** — run `YouTube-Portable-1.0.6-Setup-x64.exe`. Pick your language and optionally create a desktop shortcut. Open **YouTube Portable** from Start. To upgrade, close the app and run the new installer. It keeps your settings. To uninstall, use Windows Settings → Apps.
+- **Portable ZIP** — right-click `YouTube-Portable-1.0.6-Portable-x64.zip`, choose **Extract All** and open `YouTube-Portable.exe`. Keep the entire folder together, including `outils`, when moving it.
 
 ## First launch
 
-Choose **Download and install components** to obtain the missing or rejected tools from GitHub. Cancel and retry if interrupted. **Manual install…** accepts a local folder containing the four executables listed below or the original yt-dlp.exe and both ZIPs listed in [components.json](components.json). Use the exact versions shown. Keep the application folder writable. Close other copies before repair.
+Paste your link immediately. Verification runs locally in the background. Once ready, click **Analyze**. MP4 is selected by default. Online videos require Internet access.
 
-To update yt-dlp, open the tool check and import a folder with yt-dlp.exe, SHA2-256SUMS and SHA2-256SUMS.sig from the same [official release](https://github.com/yt-dlp/yt-dlp/releases). The application verifies the signature and hash. Other versions of Deno or FFmpeg require a revised application manifest.
+For repair, close other instances and select the `outils` directory of a known good copy or approve official downloads. Click **Continue to downloads** when ready. Setup moves an existing tools directory to a separate `.previous-tools` backup in the application folder. Keep any personal files there. For signed yt-dlp updates, import yt-dlp.exe, SHA2-256SUMS and SHA2-256SUMS.sig together from one [official release](https://github.com/yt-dlp/yt-dlp/releases).
 
 ## Features
 
@@ -44,7 +44,7 @@ cargo build --release --locked --target $target
 cargo test --locked --target $target
 ```
 
-4. Launch the executable from the release directory and follow the first-launch instructions. After installation:
+4. For a source build, provide the following files using the [pinned catalogue](components.json):
 
 ```text
 telechargeur-youtube.exe
