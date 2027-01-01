@@ -25,3 +25,4 @@ La marque et le nom du projet restent distincts des licences du code.
 The notices cover the Windows build. Recheck the linker inputs, fonts and
 upstream revisions when changing toolchains. SHA-256 values for the reference
 files are recorded in SHA256.txt.
+- Rust compiler-builtins and libm: https://github.com/rust-lang/rust/tree/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/compiler-builtins (LICENSE.txt and libm/LICENSE.txt).
