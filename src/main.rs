@@ -8,6 +8,7 @@
 
 mod app;
 mod engine;
+mod language;
 mod model;
 mod windows;
 

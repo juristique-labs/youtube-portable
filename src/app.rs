@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use crate::engine::{Event, Operation, Outcome, Progress, Task, Tools};
+use crate::language::{Language, tr};
 use crate::model::{
     Output, Preferences, RESOLUTIONS, Video, VideoId, duration_label, resolution_label,
 };
@@ -11,19 +12,36 @@ use std::path::PathBuf;
 use std::sync::{atomic::Ordering, mpsc::TryRecvError};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
-const BACKGROUND: Color32 = Color32::from_rgb(15, 23, 35);
-const SURFACE: Color32 = Color32::from_rgb(26, 37, 53);
-const BORDER: Color32 = Color32::from_rgb(52, 69, 90);
-const SECONDARY: Color32 = Color32::from_rgb(179, 194, 212);
-const ACCENT: Color32 = Color32::from_rgb(126, 212, 255);
-const ERROR: Color32 = Color32::from_rgb(255, 170, 161);
-const SUCCESS: Color32 = Color32::from_rgb(144, 226, 186);
+const BACKGROUND: Color32 = Color32::from_rgb(241, 245, 250);
+const SURFACE: Color32 = Color32::WHITE;
+const BORDER: Color32 = Color32::from_rgb(211, 221, 232);
+const INK: Color32 = Color32::from_rgb(20, 40, 65);
+const SECONDARY: Color32 = Color32::from_rgb(76, 96, 121);
+const ACCENT: Color32 = Color32::from_rgb(0, 100, 148);
+const TINT: Color32 = Color32::from_rgb(226, 244, 250);
+const ERROR: Color32 = Color32::from_rgb(171, 43, 46);
+const SUCCESS: Color32 = Color32::from_rgb(0, 111, 81);
 
+fn style(ctx: &egui::Context) {
+    let mut visuals = egui::Visuals::light();
+    visuals.panel_fill = BACKGROUND;
+    visuals.extreme_bg_color = SURFACE;
+    visuals.widgets.noninteractive.fg_stroke.color = INK;
+    visuals.widgets.noninteractive.bg_stroke.color = BORDER;
+    visuals.widgets.inactive.bg_stroke.color = BORDER;
+    visuals.widgets.inactive.fg_stroke.color = INK;
+    visuals.widgets.hovered.bg_stroke.color = ACCENT;
+    visuals.widgets.hovered.weak_bg_fill = TINT;
+    visuals.selection.bg_fill = Color32::from_rgb(161, 219, 242);
+    visuals.selection.stroke.color = INK;
+    visuals.hyperlink_color = ACCENT;
+    ctx.set_visuals(visuals);
+}
 pub fn run() -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_inner_size([790.0, 765.0])
-            .with_min_inner_size([630.0, 540.0])
+            .with_inner_size([770.0, 596.0])
+            .with_min_inner_size([610.0, 500.0])
             .with_drag_and_drop(false),
         ..Default::default()
     };
@@ -31,14 +49,7 @@ pub fn run() -> eframe::Result {
         "YouTube Portable",
         options,
         Box::new(|cc| {
-            let mut visuals = egui::Visuals::dark();
-            visuals.panel_fill = BACKGROUND;
-            visuals.extreme_bg_color = BACKGROUND;
-            visuals.override_text_color = None;
-            visuals.widgets.inactive.bg_fill = Color32::from_rgb(43, 61, 83);
-            visuals.widgets.inactive.weak_bg_fill = visuals.widgets.inactive.bg_fill;
-            visuals.selection.bg_fill = Color32::from_rgb(52, 100, 134);
-            cc.egui_ctx.set_visuals(visuals);
+            style(&cc.egui_ctx);
             Ok(Box::new(App::new()))
         }),
     )
@@ -80,12 +91,17 @@ impl App {
                 }
             })
             .unwrap_or_default();
+        preferences.language.activate();
         let desktop = match windows::desktop() {
             Ok(path) => Some(path),
             Err(error) => {
-                preference_notice = Some(format!(
-                    "Bureau Windows introuvable. Choisissez un dossier de destination. ({error})"
-                ));
+                preference_notice = Some(if Language::current() == Language::English {
+                    format!("Windows desktop unavailable. Choose a destination folder. ({error})")
+                } else {
+                    format!(
+                        "Bureau Windows introuvable. Choisissez un dossier de destination. ({error})"
+                    )
+                });
                 None
             }
         };
@@ -127,16 +143,20 @@ impl App {
     fn paste(&mut self) {
         match arboard::Clipboard::new().and_then(|mut clipboard| clipboard.get_text()) {
             Ok(text) => self.paste_url(&text),
-            Err(_) => self.report_error("Impossible de lire une adresse dans le presse-papiers."),
+            Err(_) => self.report_error(tr(
+                "Impossible de lire une adresse dans le presse-papiers.",
+                "Cannot read an address from the clipboard.",
+            )),
         }
     }
 
     fn paste_url(&mut self, text: &str) {
         let text = text.trim();
         if text.len() > 4096 {
-            self.report_error(
+            self.report_error(tr(
                 "Le texte du presse-papiers est trop long pour être une URL YouTube.",
-            );
+                "The clipboard text is too long to be a YouTube URL.",
+            ));
             return;
         }
         self.url = text.to_owned();
@@ -159,7 +179,7 @@ impl App {
             self.operation = Some(tools.start(context.clone(), task));
             self.notice = None;
             self.operation_warning = None;
-            self.phase = "Préparation…";
+            self.phase = tr("Préparation…", "Preparing…");
             self.progress = Progress::default();
         }
     }
@@ -190,23 +210,34 @@ impl App {
                             }
                         }
                         Ok(Outcome::Saved(path)) => {
-                            self.notice =
-                                Some((SUCCESS, format!("Fichier enregistré\n{}", path.display())))
-                        }
-                        Ok(Outcome::Updated(true)) => {
                             self.notice = Some((
                                 SUCCESS,
-                                "yt-dlp a été mis à jour. L’empreinte officielle a été vérifiée."
-                                    .into(),
+                                if Language::current() == Language::English {
+                                    format!("File saved\n{}", path.display())
+                                } else {
+                                    format!("Fichier enregistré\n{}", path.display())
+                                },
                             ))
                         }
+                        Ok(Outcome::Updated(true)) => self.notice = Some((
+                            SUCCESS,
+                            tr(
+                                "yt-dlp a été mis à jour. L’empreinte officielle a été vérifiée.",
+                                "yt-dlp updated successfully. The official checksum was verified.",
+                            )
+                            .into(),
+                        )),
                         Ok(Outcome::Updated(false)) => {
                             self.notice = Some((
                                 SUCCESS,
-                                "yt-dlp est déjà à jour. L’empreinte officielle correspond.".into(),
+                                tr(
+                                    "yt-dlp est déjà à jour. L’empreinte officielle correspond.",
+                                    "yt-dlp is up to date. The official checksum matches.",
+                                )
+                                .into(),
                             ))
                         }
-                        Err(error) if error == "Opération annulée." => {
+                        Err(error) if error == tr("Opération annulée.", "Operation cancelled.") => {
                             self.notice = Some((SECONDARY, error))
                         }
                         Err(error) => self.report_error(error),
@@ -215,7 +246,10 @@ impl App {
                 Err(TryRecvError::Disconnected) => {
                     self.operation = None;
                     self.probing = None;
-                    self.report_error("Le traitement s’est arrêté de manière inattendue.");
+                    self.report_error(tr(
+                        "Le traitement s’est arrêté de manière inattendue.",
+                        "Processing stopped unexpectedly.",
+                    ));
                 }
                 Err(TryRecvError::Empty) => break,
             }
@@ -223,44 +257,56 @@ impl App {
     }
 
     fn video_panel(&self, ui: &mut egui::Ui) {
-        card().show(ui, |ui| {
-            ui.set_min_width(ui.available_width());
-            if let Some((_, video, thumbnail)) = &self.video {
-                ui.horizontal(|ui| {
-                    if let Some(thumbnail) = thumbnail {
-                        let dimensions = thumbnail.resolution_vec2();
-                        let width = 158.0;
-                        ui.add(egui::Image::new(thumbnail).fit_to_exact_size(Vec2::new(
-                            width,
-                            width * dimensions.y / dimensions.x,
-                        )));
-                    } else {
-                        egui::Frame::new()
-                            .fill(BACKGROUND)
-                            .inner_margin(10)
-                            .corner_radius(6)
-                            .show(ui, |ui| {
-                                ui.label(RichText::new("Miniature indisponible").color(SECONDARY));
-                            });
-                    }
-                    ui.add_space(8.0);
-                    ui.vertical(|ui| {
-                        ui.label(RichText::new(&video.title).size(19.0).strong());
-                        ui.add_space(4.0);
-                        let duration = video
-                            .duration
-                            .map(duration_label)
-                            .unwrap_or_else(|| "Durée inconnue".into());
-                        ui.label(RichText::new(duration).color(SECONDARY));
-                    });
-                });
-            } else {
-                ui.label(RichText::new("Aucune vidéo sélectionnée").strong());
-                ui.label(
-                    RichText::new("Collez une adresse YouTube, puis cliquez sur Analyser.")
-                        .color(SECONDARY),
+        let video = self.video.as_ref();
+        ui.horizontal(|ui| {
+            if let Some((_, _, Some(texture))) = video {
+                ui.add(
+                    egui::Image::new(texture)
+                        .fit_to_exact_size(Vec2::new(136.0, 76.0))
+                        .maintain_aspect_ratio(true)
+                        .corner_radius(8),
                 );
+            } else {
+                preview(ui);
             }
+            ui.add_space(6.0);
+            ui.vertical(|ui| {
+                ui.set_width(ui.available_width());
+                if let Some((_, video, thumbnail)) = video {
+                    ui.add(
+                        egui::Label::new(RichText::new(&video.title).size(17.0).strong()).wrap(),
+                    );
+                    let duration = video
+                        .duration
+                        .map(duration_label)
+                        .unwrap_or_else(|| tr("inconnue", "unknown").into());
+                    ui.label(
+                        RichText::new(if Language::current() == Language::English {
+                            format!("Duration: {duration}")
+                        } else {
+                            format!("Durée : {duration}")
+                        })
+                        .color(SECONDARY),
+                    );
+                    if thumbnail.is_none() {
+                        ui.label(
+                            RichText::new(tr("Miniature indisponible", "Thumbnail unavailable"))
+                                .color(SECONDARY),
+                        );
+                    }
+                } else if self.probing.is_some() {
+                    heading(ui, tr("Analyse de la vidéo…", "Analyzing video…"));
+                } else {
+                    heading(ui, tr("Aperçu de la vidéo", "Video preview"));
+                    ui.label(
+                        RichText::new(tr(
+                            "Le titre, la durée et la miniature apparaîtront après l’analyse.",
+                            "The title, duration and thumbnail will appear after analysis.",
+                        ))
+                        .color(SECONDARY),
+                    );
+                }
+            });
         });
     }
 
@@ -268,81 +314,388 @@ impl App {
         card().show(ui, |ui| {
             ui.set_min_width(ui.available_width());
             ui.add_enabled_ui(idle, |ui| {
-                ui.horizontal(|ui| {
-                    ui.label("Format");
-                    let mut output = self.preferences.output;
-                    egui::ComboBox::from_id_salt("format")
-                        .width(242.0)
-                        .selected_text(output.label())
-                        .show_ui(ui, |ui| {
-                            for item in Output::ALL {
-                                ui.selectable_value(&mut output, item, item.label());
-                            }
-                        });
-                    if output != self.preferences.output {
-                        self.preferences.output = output;
-                        self.save_preferences();
-                    }
-                });
-                if self.preferences.output == Output::Resolve {
-                    ui.label(RichText::new("Vidéo H.264 · Audio AAC").color(SECONDARY));
-                }
-                if self.preferences.output != Output::Mp3 {
-                    ui.add_space(8.0);
-                    let available = self
-                        .video
-                        .as_ref()
-                        .map(|(_, video, _)| video.available(self.preferences.output))
-                        .unwrap_or_default();
-                    let selected = self.resolution(&available);
-                    ui.horizontal_wrapped(|ui| {
-                        ui.label("Résolution");
-                        for value in RESOLUTIONS {
-                            let response = ui.add_enabled(
-                                available.contains(&value),
-                                egui::Button::selectable(
-                                    selected == Some(value),
-                                    resolution_label(value),
-                                ),
-                            );
-                            if response.clicked() {
-                                self.preferences.resolution = Some(value);
-                                self.save_preferences();
-                            }
-                        }
-                    });
-                    if available.is_empty() && self.video.is_some() {
-                        ui.label(
-                            RichText::new("Aucune des résolutions proposées pour ce format.")
-                                .color(SECONDARY),
-                        );
-                    }
-                }
-                ui.add_space(12.0);
+                self.format_row(ui);
+                ui.add_space(6.);
+                self.format_hint(ui);
+                self.quality(ui);
+                ui.add_space(7.);
                 ui.separator();
-                ui.add_space(8.0);
-                ui.horizontal_wrapped(|ui| {
-                    ui.label("Dossier de destination");
-                    if button(ui, "Choisir…", true, false).clicked() {
-                        match windows::choose_folder() {
-                            Ok(Some(path)) => {
-                                self.preferences.destination = Some(path);
-                                self.save_preferences();
-                            }
-                            Ok(None) => (),
-                            Err(error) => self.report_error(error.to_string()),
+                ui.add_space(7.);
+                self.destination_row(ui);
+            });
+        });
+    }
+
+    fn format_row(&mut self, ui: &mut egui::Ui) {
+        ui.horizontal(|ui| {
+            heading(ui, tr("Options de téléchargement", "Download options"));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.spacing_mut().interact_size.y = 32.;
+                ui.visuals_mut().widgets.inactive.weak_bg_fill = TINT;
+                egui::ComboBox::from_id_salt("format")
+                    .width(198.)
+                    .selected_text(
+                        RichText::new(self.preferences.output.label())
+                            .strong()
+                            .color(ACCENT),
+                    )
+                    .show_ui(ui, |ui| {
+                        for item in Output::ALL {
+                            ui.selectable_value(&mut self.preferences.output, item, item.label());
+                        }
+                    })
+                    .response
+                    .on_hover_text(tr(
+                        "Autres formats et profils",
+                        "Other formats and profiles",
+                    ));
+
+                ui.label(RichText::new("Format").color(SECONDARY));
+            });
+        });
+    }
+
+    fn format_hint(&self, ui: &mut egui::Ui) {
+        let hint = match self.preferences.output {
+            Output::Resolve => tr(
+                "Réencodage H.264 et AAC pour DaVinci Resolve Studio. Le traitement peut être long.",
+                "Re-encoding to H.264 and AAC for DaVinci Resolve Studio. This may take a while.",
+            ),
+            Output::Mp3 => tr(
+                "Extraction de la piste audio seule, sans vidéo.",
+                "Extract audio only, without video.",
+            ),
+            _ => return,
+        };
+        ui.label(RichText::new(hint).color(SECONDARY));
+    }
+
+    fn quality(&mut self, ui: &mut egui::Ui) {
+        if self.preferences.output != Output::Mp3 {
+            let available = self
+                .video
+                .as_ref()
+                .map(|(_, video, _)| video.available(self.preferences.output))
+                .unwrap_or_default();
+            let selected = self.resolution(&available);
+            ui.horizontal_wrapped(|ui| {
+                ui.set_min_height(34.);
+                ui.label(tr("Résolution", "Resolution"));
+                ui.add_space(6.);
+                if self.video.is_none() {
+                    ui.label(
+                        RichText::new(tr(
+                            "Meilleure qualité disponible après analyse",
+                            "Best available quality after analysis",
+                        ))
+                        .color(SECONDARY),
+                    );
+                } else if available.is_empty() {
+                    ui.label(
+                        RichText::new(tr(
+                            "Aucune résolution disponible pour ce format.",
+                            "No resolution available for this format.",
+                        ))
+                        .color(ERROR),
+                    );
+                } else {
+                    for value in RESOLUTIONS {
+                        let active = selected == Some(value);
+                        let label = RichText::new(resolution_label(value)).color(if active {
+                            ACCENT
+                        } else {
+                            INK
+                        });
+                        let chip = egui::Button::selectable(active, label)
+                            .min_size(Vec2::new(64., 32.))
+                            .corner_radius(7)
+                            .fill(if active { TINT } else { SURFACE })
+                            .stroke(egui::Stroke::new(1., if active { ACCENT } else { BORDER }));
+                        if ui.add_enabled(available.contains(&value), chip).clicked() {
+                            self.preferences.resolution = Some(value);
+                            self.save_preferences();
                         }
                     }
+                }
+            });
+        }
+    }
+
+    fn destination_row(&mut self, ui: &mut egui::Ui) {
+        ui.horizontal(|ui| {
+            ui.vertical(|ui| {
+                ui.set_width((ui.available_width() - 118.).max(190.));
+                ui.horizontal(|ui| {
+                    ui.label(
+                        RichText::new(tr("Dossier de destination", "Destination folder")).strong(),
+                    );
                     if self.preferences.destination.is_some()
                         && self.desktop.is_some()
-                        && button(ui, "Rétablir le Bureau", true, false).clicked()
+                        && ui
+                            .link(tr("Rétablir le Bureau", "Reset to Desktop"))
+                            .clicked()
                     {
                         self.preferences.destination = None;
                         self.save_preferences();
                     }
                 });
-                if let Some(destination) = self.destination() {
-                    ui.label(RichText::new(destination.display().to_string()).color(SECONDARY));
+                if let Some(path) = self.destination() {
+                    let path_label = if self.preferences.destination.is_none() {
+                        tr("Bureau", "Desktop").into()
+                    } else {
+                        path.display().to_string()
+                    };
+                    ui.add(egui::Label::new(RichText::new(path_label).color(SECONDARY)).truncate())
+                        .on_hover_text(path.display().to_string());
+                }
+            });
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if button(ui, tr("Choisir…", "Browse…"), true, false).clicked() {
+                    match windows::choose_folder() {
+                        Ok(Some(path)) => {
+                            self.preferences.destination = Some(path);
+                            self.save_preferences();
+                        }
+                        Ok(None) => (),
+                        Err(error) => self.report_error(error.to_string()),
+                    }
+                }
+            });
+        });
+    }
+
+    fn header(&mut self, ui: &mut egui::Ui, idle: bool) {
+        egui::Frame::new()
+            .fill(INK)
+            .inner_margin(egui::Margin::symmetric(22, 14))
+            .show(ui, |ui| {
+                ui.set_min_width(ui.available_width());
+                ui.horizontal(|ui| {
+                    logo(ui);
+                    ui.add_space(3.);
+                    ui.vertical(|ui| {
+                        ui.spacing_mut().item_spacing.y = 0.;
+                        ui.label(
+                            RichText::new("YouTube Portable")
+                                .color(SURFACE)
+                                .size(23.)
+                                .strong(),
+                        );
+                        ui.label(
+                            RichText::new("Juristique®")
+                                .size(13.)
+                                .color(Color32::from_rgb(146, 226, 228)),
+                        );
+                    });
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        ui.spacing_mut().interact_size.y = 30.;
+                        let mut language = self.preferences.language;
+                        ui.add_enabled_ui(idle, |ui| {
+                            egui::ComboBox::from_id_salt("language")
+                                .width(100.)
+                                .selected_text(language.name())
+                                .show_ui(ui, |ui| {
+                                    for item in [Language::French, Language::English] {
+                                        ui.selectable_value(&mut language, item, item.name());
+                                    }
+                                });
+                        });
+                        if language != self.preferences.language {
+                            self.preferences.language = language;
+                            language.activate();
+                            self.save_preferences();
+                            self.notice = None;
+                            self.operation_warning = None;
+                            ui.ctx().request_repaint();
+                        }
+                        ui.add_space(6.);
+                        ui.label(
+                            RichText::new(format!("v{VERSION}"))
+                                .color(Color32::from_rgb(197, 218, 237)),
+                        )
+                        .on_hover_text(include_str!("../NOTICE"));
+                    });
+                });
+            });
+    }
+
+    fn source_card(&mut self, ui: &mut egui::Ui, idle: bool, ready: bool, context: &egui::Context) {
+        card().show(ui, |ui| {
+            ui.set_min_width(ui.available_width());
+            heading(ui, tr("Adresse de la vidéo", "Video URL"));
+            ui.add_space(5.);
+            ui.horizontal(|ui| {
+                let width = (ui.available_width() - 198.).max(140.);
+                let response = ui.add_enabled(
+                    idle,
+                    egui::TextEdit::singleline(&mut self.url)
+                        .hint_text(tr(
+                            "Collez un lien YouTube ici",
+                            "Paste a YouTube link here",
+                        ))
+                        .desired_width(width - 22.)
+                        .margin(egui::Margin::symmetric(10, 9))
+                        .char_limit(4096),
+                );
+                ui.painter().rect_stroke(
+                    response.rect.expand(1.),
+                    7,
+                    egui::Stroke::new(1.0, if response.has_focus() { ACCENT } else { BORDER }),
+                    egui::StrokeKind::Inside,
+                );
+                if idle {
+                    response.context_menu(|ui| {
+                        if ui.button(tr("Coller", "Paste")).clicked() {
+                            self.paste();
+                            ui.close();
+                        }
+                    });
+                }
+                if response.changed() {
+                    self.notice = None;
+                    self.refresh_url();
+                }
+                if button(ui, tr("Coller", "Paste"), idle, false).clicked() {
+                    self.paste();
+                }
+                if button(
+                    ui,
+                    tr("Analyser", "Analyze"),
+                    ready && !self.url.trim().is_empty(),
+                    true,
+                )
+                .clicked()
+                    || (ready
+                        && response.lost_focus()
+                        && ui.input(|input| input.key_pressed(egui::Key::Enter)))
+                {
+                    if let Some(id) = VideoId::parse(&self.url) {
+                        self.probing = Some(id.clone());
+                        self.start(context, Task::Probe(id));
+                    } else {
+                        self.report_error(tr(
+                            "Saisissez une adresse HTTPS vers une vidéo YouTube individuelle.",
+                            "Enter an HTTPS link to a single YouTube video.",
+                        ));
+                    }
+                }
+            });
+            ui.add_space(11.);
+            self.video_panel(ui);
+        });
+    }
+
+    fn feedback(&mut self, ui: &mut egui::Ui, missing: &[&str]) {
+        if let Some(operation) = &self.operation {
+            let cancelling = operation.cancel.load(Ordering::Relaxed);
+            ui.horizontal(|ui| {
+                if self.progress.fraction.is_none() || cancelling {
+                    ui.spinner();
+                }
+                ui.label(if cancelling {
+                    tr("Annulation en cours…", "Cancelling…")
+                } else {
+                    self.phase
+                });
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if button(ui, tr("Annuler", "Cancel"), !cancelling, false).clicked() {
+                        operation.cancel.store(true, Ordering::Relaxed);
+                    }
+                });
+            });
+            if let Some(fraction) = self.progress.fraction.filter(|_| !cancelling) {
+                ui.add(
+                    egui::ProgressBar::new(fraction)
+                        .show_percentage()
+                        .fill(ACCENT),
+                );
+            }
+            ui.horizontal_wrapped(|ui| {
+                if let Some(speed) = self.progress.bytes_per_second.filter(|_| !cancelling) {
+                    let speed = if speed >= 1_048_576.0 {
+                        format!("{:.1} {}", speed / 1_048_576.0, tr("Mio/s", "MiB/s"))
+                    } else {
+                        format!("{:.1} {}", speed / 1024.0, tr("Kio/s", "KiB/s"))
+                    };
+                    ui.label(RichText::new(speed).color(SECONDARY));
+                }
+                if let Some(eta) = self.progress.eta.filter(|_| !cancelling) {
+                    ui.label(
+                        RichText::new(if Language::current() == Language::English {
+                            format!("Time left for the current stream · {}", duration_label(eta))
+                        } else {
+                            format!(
+                                "Temps restant pour le flux en cours · {}",
+                                duration_label(eta)
+                            )
+                        })
+                        .color(SECONDARY),
+                    );
+                }
+            });
+        }
+        if !missing.is_empty() {
+            ui.label(
+                RichText::new(if Language::current() == Language::English {
+                    format!(
+                        "Missing components in the outils folder · {}",
+                        missing.join(", ")
+                    )
+                } else {
+                    format!(
+                        "Composants absents du dossier outils · {}",
+                        missing.join(", ")
+                    )
+                })
+                .color(ERROR),
+            );
+        }
+        if let Some(message) = &self.preference_notice {
+            ui.label(RichText::new(message).color(ERROR));
+        }
+        if let Some((color, notice)) = &self.notice {
+            ui.label(RichText::new(notice).color(*color));
+        }
+        if let Some(warning) = &self.operation_warning {
+            ui.label(RichText::new(warning).color(ERROR));
+        }
+    }
+
+    fn actions(&mut self, ui: &mut egui::Ui, idle: bool, ready: bool, context: &egui::Context) {
+        ui.horizontal(|ui| {
+            let can_update = idle
+                && self
+                    .tools
+                    .as_ref()
+                    .is_some_and(|tools| tools.folder.is_dir());
+            if ui
+                .add_enabled(
+                    can_update,
+                    egui::Button::new(
+                        RichText::new(tr("Mettre à jour yt-dlp", "Update yt-dlp")).color(SECONDARY),
+                    )
+                    .frame(false),
+                )
+                .clicked()
+            {
+                self.start(context, Task::Update);
+            }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                let download = if ready && self.operation.is_none() {
+                    self.download_task()
+                } else {
+                    None
+                };
+                let caption = match self.preferences.output {
+                    Output::Mp4 => tr("Télécharger en MP4", "Download MP4"),
+                    Output::Mp3 => tr("Extraire en MP3", "Extract MP3"),
+                    Output::WebM => tr("Télécharger en WebM", "Download WebM"),
+                    Output::Resolve => tr("Réencoder en MP4", "Re-encode MP4"),
+                };
+                if button(ui, caption, download.is_some(), true).clicked()
+                    && let Some(task) = download
+                {
+                    self.start(context, task);
                 }
             });
         });
@@ -404,102 +757,22 @@ impl eframe::App for App {
         let idle = self.operation.is_none();
         let missing = self.tools.as_ref().map(Tools::missing).unwrap_or_default();
         let ready = idle && self.tools.is_some() && missing.is_empty();
-        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-            egui::Frame::new().fill(BACKGROUND).inner_margin(23).show(ui, |ui| {
+        ui.painter().rect_filled(ui.max_rect(), 0, BACKGROUND);
+        ui.set_min_size(ui.available_size());
+        ui.visuals_mut().widgets.inactive.bg_stroke = egui::Stroke::new(1.0, BORDER);
+        ui.spacing_mut().item_spacing = Vec2::new(8.0, 5.0);
+        self.header(ui, idle);
+        egui::ScrollArea::vertical().auto_shrink([false,false]).show(ui, |ui| {
+            egui::Frame::new().inner_margin(egui::Margin::symmetric(22,12)).show(ui, |ui| {
                 ui.set_min_width(ui.available_width());
-                ui.horizontal(|ui| {
-                    ui.heading(RichText::new("YouTube Portable").size(30.0).strong());
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.label(RichText::new(format!("v{VERSION}")).color(SECONDARY))
-                            .on_hover_text(include_str!("../NOTICE"));
-                    });
-                });
-                ui.label(RichText::new("Réservé aux vidéos dont vous êtes autorisé à télécharger une copie.").color(SECONDARY));
-                ui.add_space(18.0);
-                ui.label(RichText::new("Adresse de la vidéo").strong());
-                ui.add_space(4.0);
-                ui.horizontal(|ui| {
-                    let width = (ui.available_width() - 179.0).max(170.0);
-                    let response = ui.add_enabled(idle, egui::TextEdit::singleline(&mut self.url)
-                        .hint_text("https://www.youtube.com/watch?v=…").desired_width(width).char_limit(4096));
-                    if idle {
-                        response.context_menu(|ui| {
-                            if ui.button("Coller").clicked() {
-                                self.paste();
-                                ui.close();
-                            }
-                        });
-                    }
-                    if response.changed() {
-                        self.notice = None;
-                        self.refresh_url();
-                    }
-                    if button(ui, "Coller", idle, false).clicked() { self.paste(); }
-                    if button(ui, "Analyser", ready && !self.url.trim().is_empty(), true).clicked()
-                        || (ready && response.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter)))
-                    {
-                        if let Some(id) = VideoId::parse(&self.url) {
-                            self.probing = Some(id.clone());
-                            self.start(&context, Task::Probe(id));
-                        } else {
-                            self.report_error("Saisissez une adresse HTTPS vers une vidéo YouTube individuelle.");
-                        }
-                    }
-                });
-                ui.add_space(13.0);
-                self.video_panel(ui);
-                ui.add_space(13.0);
-                self.settings_panel(ui, idle);
-                ui.add_space(15.0);
-                ui.horizontal(|ui| {
-                    let download = if ready { self.download_task() } else { None };
-                    if button(ui, "Télécharger", download.is_some(), true).clicked() && let Some(task) = download {
-                        self.start(&context, task);
-                    }
-                    if let Some(operation) = &self.operation {
-                        let cancelling = operation.cancel.load(Ordering::Relaxed);
-                        if button(ui, "Annuler", !cancelling, false).clicked() {
-                            operation.cancel.store(true, Ordering::Relaxed);
-                        }
-                    }
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if button(ui, "Mettre à jour yt-dlp", idle && self.tools.as_ref().is_some_and(|tools| tools.folder.is_dir()), false).clicked() {
-                            self.start(&context, Task::Update);
-                        }
-                    });
-                });
-                ui.add_space(12.0);
-                if let Some(operation) = &self.operation {
-                    let cancelling = operation.cancel.load(Ordering::Relaxed);
-                    ui.horizontal(|ui| {
-                        if self.progress.fraction.is_none() || cancelling { ui.spinner(); }
-                        ui.label(if cancelling { "Annulation en cours…" } else { self.phase });
-                    });
-                    if let Some(fraction) = self.progress.fraction.filter(|_| !cancelling) {
-                        ui.add(egui::ProgressBar::new(fraction).show_percentage().fill(Color32::from_rgb(43, 114, 156)));
-                    }
-                    ui.horizontal_wrapped(|ui| {
-                        if let Some(speed) = self.progress.bytes_per_second.filter(|_| !cancelling) {
-                            let speed = if speed >= 1_048_576.0 { format!("{:.1} Mio/s", speed / 1_048_576.0) } else { format!("{:.1} Kio/s", speed / 1024.0) };
-                            ui.label(RichText::new(speed).color(SECONDARY));
-                        }
-                        if let Some(eta) = self.progress.eta.filter(|_| !cancelling) {
-                            ui.label(RichText::new(format!("Temps restant pour le flux en cours · {}", duration_label(eta))).color(SECONDARY));
-                        }
-                    });
-                }
-                if !missing.is_empty() {
-                    ui.label(RichText::new(format!("Composants absents du dossier outils · {}", missing.join(", "))).color(ERROR));
-                }
-                if let Some(message) = &self.preference_notice {
-                    ui.label(RichText::new(message).color(ERROR));
-                }
-                if let Some((color, notice)) = &self.notice {
-                    ui.label(RichText::new(notice).color(*color));
-                }
-                if let Some(warning) = &self.operation_warning {
-                    ui.label(RichText::new(warning).color(ERROR));
-                }
+                self.source_card(ui,idle,ready,&context);
+                ui.add_space(9.);
+                self.settings_panel(ui,idle);
+                ui.add_space(9.);
+                self.feedback(ui,&missing);
+                self.actions(ui,idle,ready,&context);
+                ui.add_space(6.);
+                            ui.label(RichText::new(tr("Téléchargez uniquement les vidéos dont vous êtes autorisé à conserver une copie.","Only download videos you have permission to save.")).size(12.).color(SECONDARY));
             });
         });
     }
@@ -509,23 +782,77 @@ fn card() -> egui::Frame {
     egui::Frame::new()
         .fill(SURFACE)
         .stroke(egui::Stroke::new(1.0, BORDER))
-        .corner_radius(9)
-        .inner_margin(15)
+        .corner_radius(12)
+        .inner_margin(18)
 }
 
 fn button(ui: &mut egui::Ui, text: &str, enabled: bool, primary: bool) -> egui::Response {
-    let mut button = egui::Button::new(if primary && enabled {
-        RichText::new(text).color(BACKGROUND).strong()
-    } else {
-        RichText::new(text)
-    })
-    .min_size(Vec2::new(70.0, 30.0));
-    if primary && enabled {
-        button = button.fill(ACCENT);
+    let (fill, ink, line) = match (primary, enabled) {
+        (true, true) => (ACCENT, SURFACE, ACCENT),
+        (true, false) => (Color32::from_rgb(200, 215, 229), INK, BORDER),
+        _ => (SURFACE, INK, BORDER),
+    };
+    let width = if primary { 96.0 } else { 80.0 };
+    let action = egui::Button::new(RichText::new(text).size(14.0).strong().color(ink))
+        .min_size(Vec2::new(width, 36.0))
+        .corner_radius(7)
+        .fill(fill)
+        .stroke(egui::Stroke::new(1.0, line));
+    let response = ui.add_enabled(enabled, action);
+    if enabled && response.hovered() {
+        ui.painter()
+            .rect_filled(response.rect, 7, Color32::from_black_alpha(14));
     }
-    ui.add_enabled(enabled, button)
+    response
 }
 
+fn heading(ui: &mut egui::Ui, title: &str) {
+    ui.label(RichText::new(title).size(17.0).strong().color(INK));
+}
+
+// A small vector placeholder keeps the preview stable without an image asset.
+fn preview(ui: &mut egui::Ui) {
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(136.0, 76.0), egui::Sense::hover());
+    let p = ui.painter_at(rect);
+    let at = |x, y| rect.min + egui::vec2(x, y);
+    p.rect_filled(rect, 8, Color32::from_rgb(190, 228, 238));
+    p.circle_filled(at(102.0, 20.0), 10.0, Color32::from_rgb(255, 215, 143));
+    for (x, y, w, c) in [
+        (46., 19., 54., Color32::from_rgb(105, 181, 196)),
+        (92., 32., 44., Color32::from_rgb(61, 147, 168)),
+        (12., 44., 53., Color32::from_rgb(33, 117, 153)),
+        (136., 43., 86., Color32::from_rgb(23, 86, 126)),
+    ] {
+        p.add(egui::Shape::convex_polygon(
+            vec![at(x - w, 76.), at(x, y), at(x + w, 76.)],
+            c,
+            egui::Stroke::NONE,
+        ));
+    }
+    p.circle_filled(rect.center(), 16.0, SURFACE);
+    p.add(egui::Shape::convex_polygon(
+        vec![at(64., 31.), at(75., 38.), at(64., 45.)],
+        ACCENT,
+        egui::Stroke::NONE,
+    ));
+}
+
+fn logo(ui: &mut egui::Ui) {
+    let (r, _) = ui.allocate_exact_size(Vec2::splat(40.0), egui::Sense::hover());
+    let p = ui.painter();
+    p.rect_filled(r, 10, Color32::from_rgb(76, 213, 214));
+    let at = |x, y| r.min + egui::vec2(x, y);
+    let stroke = egui::Stroke::new(2.6, INK);
+    p.line_segment([at(20., 8.), at(20., 23.)], stroke);
+    p.add(egui::Shape::line(
+        vec![at(13., 17.), at(20., 24.), at(27., 17.)],
+        stroke,
+    ));
+    p.add(egui::Shape::line(
+        vec![at(9., 24.), at(9., 30.), at(31., 30.), at(31., 24.)],
+        stroke,
+    ));
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -543,5 +870,44 @@ mod tests {
         assert_eq!(app.url, "https://youtu.be/ExampleID02");
         assert!(app.operation.is_none());
         assert!(input.events.is_empty());
+    }
+
+    #[test]
+    fn both_languages_keep_the_same_stream_selection_and_download_options() {
+        let mut app = App::new();
+        app.desktop = Some(PathBuf::from("Videos"));
+        let id = VideoId::parse("https://youtu.be/ExampleID01").unwrap();
+        app.url = id.url();
+        let data = r#"{"title":"Test","duration":120,"formats":[
+            {"format_id":"18","ext":"mp4","width":854,"height":480,"vcodec":"avc1","acodec":"mp4a"},
+            {"format_id":"22","ext":"mp4","width":1920,"height":1080,"vcodec":"avc1","acodec":"mp4a"},
+            {"format_id":"43","ext":"webm","width":854,"height":480,"vcodec":"vp9","acodec":"opus"}
+        ]}"#;
+        app.video = Some((id, serde_json::from_str(data).unwrap(), None));
+        let initial = Language::current();
+        for language in [Language::French, Language::English] {
+            language.activate();
+            app.preferences = Preferences::default();
+            assert_eq!(app.resolution(&[480, 1080]), Some(1080));
+            app.preferences.resolution = Some(480);
+            for item in Output::ALL {
+                app.preferences.output = item;
+                let Some(Task::Download {
+                    output, selection, ..
+                }) = app.download_task()
+                else {
+                    panic!("{}", item.label())
+                };
+                assert_eq!(output, item);
+                if item == Output::Mp4 {
+                    assert_eq!(selection.expression, "18");
+                }
+            }
+        }
+        Language::French.activate();
+        app.paste_url("https://youtu.be/ExampleID02");
+        assert!(app.video.is_none());
+        assert!(app.download_task().is_none());
+        initial.activate();
     }
 }

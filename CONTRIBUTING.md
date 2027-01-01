@@ -4,7 +4,7 @@
 
 Check existing issues before opening a new one. Report the application version, Windows version, selected profile, expected result and minimal reproduction steps. Use fictional examples or material you may share. Remove personal addresses, local paths, private URLs, cookies, credentials and signed media links from logs and screenshots.
 
-For a change, start a focused branch from the current `main` branch. Keep the Windows interface in French. Explain the problem, the fix and the checks you ran in your pull request. Update both README files for user-facing changes. Include a regression test when it protects against the reported issue. Contributions are submitted under [Apache-2.0](LICENSE) unless expressly agreed otherwise. Retain the copyright and license of any third-party source or asset.
+For a change, start a focused branch from the current `main` branch. Provide both French and English text for the Windows interface, including error messages. Explain the problem, the fix and the checks you ran in your pull request. Update both README files for user-facing changes. Include a regression test when it protects against the reported issue. Contributions are submitted under [Apache-2.0](LICENSE) unless expressly agreed otherwise. Retain the copyright and license of any third-party source or asset.
 
 ## Tests
 
@@ -52,7 +52,7 @@ cargo test --locked --target $target cancellation_and_official_update -- --ignor
 
 Consultez les signalements existants avant d’ouvrir un ticket. Précisez la version de l’application, la version de Windows, le format choisi, le résultat attendu et les étapes de reproduction. Utilisez des exemples fictifs ou des contenus que vous êtes autorisé à partager. Masquez les adresses personnelles, chemins locaux, URL privées ou signées, cookies et identifiants dans les journaux et captures.
 
-Créez une branche dédiée à partir de `main`. Conservez l’interface en français et décrivez le problème, la correction et les contrôles réalisés dans votre demande d’intégration. Actualisez les deux README si le comportement visible change. Ajoutez un test de régression adapté à l’anomalie. Sauf accord exprès différent, les contributions sont soumises sous [licence Apache-2.0](LICENSE). Conservez les mentions et licences des tiers.
+Créez une branche dédiée à partir de `main`. Conservez l’interface en français et en anglais, messages d’erreur compris et décrivez le problème, la correction et les contrôles réalisés dans votre demande d’intégration. Actualisez les deux README si le comportement visible change. Ajoutez un test de régression adapté à l’anomalie. Sauf accord exprès différent, les contributions sont soumises sous [licence Apache-2.0](LICENSE). Conservez les mentions et licences des tiers.
 
 ### Vérifications sous Windows
 

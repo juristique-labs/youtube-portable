@@ -2,7 +2,7 @@
 
 [Lire en français](README.fr.md) · [Contributing](CONTRIBUTING.md) · [Third-party components](licences/COMPOSANTS.md)
 
-YouTube Portable 1.0.1 is a Windows x64 desktop application for saving individual YouTube videos you are authorized to download. The interface is in French. Published under the [Juristique®](https://www.juristique.org) brand and developed within [Juristique Labs](https://github.com/juristique-labs).
+YouTube Portable 1.0.2 is a Windows x64 desktop application for saving individual YouTube videos you are authorized to download. The interface is available in English and French. Published under the [Juristique®](https://www.juristique.org) brand and developed within [Juristique Labs](https://github.com/juristique-labs).
 
 This is an independent, unofficial project with no affiliation with or endorsement by YouTube or Google. Download content only when permitted by the [YouTube Terms of Service](https://www.youtube.com/static?template=terms), applicable law and the rights you hold or have obtained. Public access to a video alone does not grant permission to download it.
 
@@ -44,11 +44,11 @@ Keep the executable and `outils` together when moving the application. The Rust 
 
 ## Use
 
-1. Open `telechargeur-youtube.exe`. Press **Ctrl+V**, right-click the address field and choose **Coller**, or click **Coller**. Click **Analyser**.
-2. Choose a format and a resolution. The enabled buttons reflect the streams returned for this video. For vertical videos the shorter side determines the resolution. MP4 and WebM use the source video stream. The **DaVinci Resolve Studio** profile re-encodes to 8-bit H.264 4:2:0 and AAC. **MP3** extracts audio only.
-3. The destination defaults to the Windows desktop. Use **Choisir…** to select another folder, then **Télécharger** to start. Existing names receive a numeric suffix. **Annuler** stops processing and cleans up the temporary workspace.
+1. Open `telechargeur-youtube.exe`. Select **English** in the top-right menu. Press **Ctrl+V**, right-click the address field and choose **Paste**, or click **Paste**. Click **Analyze**.
+2. Keep **MP4** to save the original video without re-encoding. Pick a resolution or leave the best available one selected. The enabled buttons reflect the streams returned for this video. For vertical videos the shorter side determines the resolution. The **Format** menu also offers **WebM**, which preserves the original video stream. The **MP4 · DaVinci Resolve** profile re-encodes to 8-bit H.264 4:2:0 and AAC. **MP3** extracts audio only.
+3. The destination defaults to the Windows desktop. Use **Browse…** to select another folder, then **Download MP4** to start. Existing names receive a numeric suffix. **Cancel** stops processing and cleans up the temporary workspace.
 
-The application stores the chosen destination, format and resolution in `preferences.json` beside the executable. It sends the video ID to YouTube for analysis and thumbnail retrieval. **Mettre à jour yt-dlp** contacts GitHub and checks the stable executable against its publisher’s SHA-256 list before replacement. The other tools are installed manually. Playlists, active live streams and videos requiring sign-in are outside the supported scope.
+The application stores your language, destination and resolution in `preferences.json` beside the executable. Each launch starts in standard MP4, regardless of the previous session’s format. It sends the video ID to YouTube for analysis and thumbnail retrieval. **Update yt-dlp** contacts GitHub and checks the stable executable against its publisher’s SHA-256 list before replacement. The other tools are installed manually. Playlists, active live streams and videos requiring sign-in are outside the supported scope.
 
 ## Tests and contributions
 

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Pascal FROMAGER
 // SPDX-License-Identifier: Apache-2.0
 
+use crate::language::{Language, tr};
 use std::ffi::{OsStr, c_void};
 use std::io::{self, Write};
 use std::mem::{size_of, zeroed};
@@ -36,9 +37,13 @@ pub fn desktop() -> io::Result<PathBuf> {
         let status = SHGetKnownFolderPath(&FOLDERID_Desktop, 0, null_mut(), &mut path);
         if status < 0 {
             CoTaskMemFree(path.cast());
-            return Err(io::Error::other(format!(
-                "Bureau Windows inaccessible ({status:#x})"
-            )));
+            return Err(io::Error::other(
+                if Language::current() == Language::English {
+                    format!("Windows desktop unavailable ({status:#x})")
+                } else {
+                    format!("Bureau Windows inaccessible ({status:#x})")
+                },
+            ));
         }
         let length = (0..).take_while(|&index| *path.add(index) != 0).count();
         let result = PathBuf::from(std::ffi::OsString::from_wide(std::slice::from_raw_parts(
@@ -54,11 +59,18 @@ pub fn choose_folder() -> io::Result<Option<PathBuf>> {
     unsafe {
         let result = CoInitializeEx(null(), COINIT_APARTMENTTHREADED as u32);
         if result < 0 {
-            return Err(io::Error::other(format!(
-                "Sélecteur de dossier indisponible ({result:#x})"
-            )));
+            return Err(io::Error::other(
+                if Language::current() == Language::English {
+                    format!("Folder picker unavailable ({result:#x})")
+                } else {
+                    format!("Sélecteur de dossier indisponible ({result:#x})")
+                },
+            ));
         }
-        let title = wide("Choisir le dossier de destination");
+        let title = wide(tr(
+            "Choisir le dossier de destination",
+            "Choose destination folder",
+        ));
         let browse = BROWSEINFOW {
             hwndOwner: GetActiveWindow(),
             lpszTitle: title.as_ptr(),
@@ -70,9 +82,10 @@ pub fn choose_folder() -> io::Result<Option<PathBuf>> {
         let result = if chosen.is_null() {
             Ok(None)
         } else if SHGetPathFromIDListW(chosen, path.as_mut_ptr()) == 0 {
-            Err(io::Error::other(
+            Err(io::Error::other(tr(
                 "Le dossier choisi est inaccessible ou son chemin est trop long.",
-            ))
+                "The selected folder is inaccessible or its path is too long.",
+            )))
         } else {
             let length = path
                 .iter()
@@ -164,7 +177,10 @@ impl Job {
                 }
                 entry.dwSize = size_of::<THREADENTRY32>() as u32;
                 if Thread32Next(snapshot.0, &mut entry) == 0 {
-                    return Err(io::Error::other("Le thread du composant est introuvable."));
+                    return Err(io::Error::other(tr(
+                        "Le thread du composant est introuvable.",
+                        "Component thread not found.",
+                    )));
                 }
             }
         }
@@ -278,9 +294,13 @@ pub fn https_get(
             null_mut(),
         ))?;
         if status != 200 {
-            return Err(io::Error::other(format!(
-                "Le serveur a répondu HTTP {status}."
-            )));
+            return Err(io::Error::other(
+                if Language::current() == Language::English {
+                    format!("The server returned HTTP {status}.")
+                } else {
+                    format!("Le serveur a répondu HTTP {status}.")
+                },
+            ));
         }
         let mut bytes = 0usize;
         let mut buffer = [0u8; 32768];
@@ -300,7 +320,10 @@ pub fn https_get(
             }
             bytes += read as usize;
             if bytes > max_bytes {
-                return Err(io::Error::other("La réponse dépasse la taille autorisée."));
+                return Err(io::Error::other(tr(
+                    "La réponse dépasse la taille autorisée.",
+                    "The response exceeded the size limit.",
+                )));
             }
             writer.write_all(&buffer[..read as usize])?;
         }

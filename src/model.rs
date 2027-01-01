@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Pascal FROMAGER
 // SPDX-License-Identifier: Apache-2.0
 
+use crate::language::{Language, tr};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use url::Url;
@@ -34,8 +35,8 @@ impl Output {
         match self {
             Self::Mp4 => "MP4",
             Self::WebM => "WebM",
-            Self::Mp3 => "MP3 · Audio seul",
-            Self::Resolve => "MP4 · DaVinci Resolve Studio",
+            Self::Mp3 => tr("MP3 · Audio seul", "MP3 · Audio only"),
+            Self::Resolve => "MP4 · DaVinci Resolve",
         }
     }
 
@@ -52,6 +53,9 @@ impl Output {
 #[serde(default)]
 pub struct Preferences {
     pub destination: Option<PathBuf>,
+    pub language: Language,
+    // Preserve the destination and resolution, but always start in standard MP4.
+    #[serde(skip)]
     pub output: Output,
     pub resolution: Option<u32>,
 }
@@ -256,6 +260,25 @@ pub fn duration_label(seconds: f64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn legacy_preferences_keep_quality_and_folder_but_start_in_mp4() {
+        for format in ["Resolve", "WebM", "Mp3", "Mp4"] {
+            let json =
+                format!(r#"{{"output":"{format}","resolution":1080,"destination":"Videos"}}"#);
+            let mut prefs: Preferences = serde_json::from_str(&json).unwrap();
+            assert_eq!(prefs.output, Output::Mp4);
+            assert_eq!(prefs.language, Language::French);
+            prefs.output = Output::Resolve;
+            prefs.language = Language::English;
+            let stored = serde_json::to_string(&prefs).unwrap();
+            let next: Preferences = serde_json::from_str(&stored).unwrap();
+            assert_eq!(next.output, Output::Mp4);
+            assert_eq!(next.language, Language::English);
+            assert_eq!(next.resolution, Some(1080));
+            assert_eq!(next.destination, Some(PathBuf::from("Videos")));
+        }
+    }
 
     #[test]
     fn limits_urls_to_one_canonical_youtube_video() {

@@ -1,6 +1,6 @@
 # Third-party components / Composants tiers
 
-**YouTube Portable 1.0.1** · [English](../README.md) · [Français](../README.fr.md)
+**YouTube Portable 1.0.2** · [English](../README.md) · [Français](../README.fr.md)
 
 ## Installation
 

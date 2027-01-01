@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 1.0.2
+
+- Interface claire avec aperçu, choix de résolution et dossier de destination regroupés dans la fenêtre principale.
+- Sélection du français ou de l’anglais dans l’en-tête. La langue, le dossier et la résolution sont mémorisés.
+- Démarrage en MP4 sans réencodage vidéo. Les autres formats restent accessibles dans le menu Format.
+
+### English
+
+- Light interface with a video preview, resolution controls and destination folder in the main window.
+- Switch between French and English in the header. Language, folder and resolution persist across sessions.
+- Each launch starts in MP4 without video re-encoding. Other formats remain available in the Format menu.
+
 ## 1.0.1 — 5 décembre 2026
 
 - Analyse des vidéos longues à partir des seules métadonnées nécessaires au choix des formats.

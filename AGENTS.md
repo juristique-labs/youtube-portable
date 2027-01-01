@@ -6,7 +6,7 @@ Le dépôt de référence est `juristique-labs/youtube-portable`. Sa racine est 
 
 ## Changements et sécurité
 
-- Préserver l’interface française, le fonctionnement portable sans droits administrateur et la prise en charge de Windows 10 et 11 x64. Limiter les dépendances et traiter les opérations longues hors de la boucle graphique.
+- Préserver l’interface française et anglaise, le fonctionnement portable sans droits administrateur et la prise en charge de Windows 10 et 11 x64. Pour tout nouveau libellé, fournir les deux traductions et vérifier leur affichage à la largeur minimale. Limiter les dépendances et traiter les opérations longues hors de la boucle graphique.
 - Accepter uniquement des adresses YouTube HTTPS individuelles validées. Lancer les exécutables avec des arguments séparés et un chemin explicite. Protéger les fichiers existants, l’annulation de l’arbre de processus et le nettoyage des dossiers temporaires.
 - Exclure les secrets, cookies, préférences, chemins privés et liens personnels des sources, journaux et messages Git. Utiliser des exemples fictifs hors ligne et des médias explicitement autorisés pour les tests réseau.
 - Respecter les conditions de YouTube et les droits des titulaires des contenus. Préserver les mentions d’indépendance dans les deux README.

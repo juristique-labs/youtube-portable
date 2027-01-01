@@ -2,7 +2,7 @@
 
 [English](README.md) · [Contribuer](CONTRIBUTING.md#contribuer) · [Composants tiers](licences/COMPOSANTS.md#installation-fr)
 
-YouTube Portable 1.0.1 est une application Windows x64 en français qui permet d’enregistrer des vidéos YouTube individuelles dont le téléchargement est autorisé. Le projet est publié sous la marque [Juristique®](https://www.juristique.org) et développé au sein de [Juristique Labs](https://github.com/juristique-labs).
+YouTube Portable 1.0.2 est une application Windows x64 en français et en anglais qui permet d’enregistrer des vidéos YouTube individuelles dont le téléchargement est autorisé. Le projet est publié sous la marque [Juristique®](https://www.juristique.org) et développé au sein de [Juristique Labs](https://github.com/juristique-labs).
 
 Cette application indépendante et non officielle est développée sans affiliation avec YouTube ou Google et sans leur approbation. Réservez son usage aux contenus dont le téléchargement respecte les [conditions d’utilisation de YouTube](https://www.youtube.com/static?gl=FR&template=terms), le droit applicable et les autorisations des titulaires des droits. L’accès public à une vidéo ne suffit pas à autoriser son téléchargement.
 
@@ -45,10 +45,10 @@ Pour déplacer l’application, conservez le dossier `outils` à côté de l’e
 ## Utilisation
 
 1. Ouvrez `telechargeur-youtube.exe`. Collez une adresse avec **Ctrl+V**, **Maj+Inser**, le menu **Coller** du clic droit dans le champ ou le bouton **Coller**. Cliquez sur **Analyser**.
-2. Choisissez le format puis une résolution active. Les choix dépendent des flux disponibles pour cette vidéo. Pour une vidéo verticale, la résolution correspond au côté court. Le MP4 et le WebM assemblent les flux sans réencodage vidéo. Le profil **DaVinci Resolve Studio** réencode en H.264 8 bits 4:2:0 et AAC. **MP3** extrait le son seul.
-3. Le dossier proposé est le **Bureau Windows**. Cliquez sur **Choisir…** pour le modifier, puis sur **Télécharger** pour démarrer. Les noms en double reçoivent un suffixe. **Annuler** interrompt le traitement et nettoie le dossier temporaire.
+2. Gardez **MP4** pour télécharger sans réencoder la vidéo. Choisissez une résolution active ou laissez l’application retenir la meilleure résolution disponible. Les choix dépendent des flux disponibles pour cette vidéo. Pour une vidéo verticale, la résolution correspond au côté court. Le menu **Format** propose aussi **WebM**, qui conserve le flux vidéo d’origine. Le profil **MP4 · DaVinci Resolve** réencode en H.264 8 bits 4:2:0 et AAC. **MP3** extrait le son seul.
+3. Le dossier proposé est le **Bureau Windows**. Cliquez sur **Choisir…** pour le modifier, puis sur **Télécharger en MP4** pour démarrer. Les noms en double reçoivent un suffixe. **Annuler** interrompt le traitement et nettoie le dossier temporaire.
 
-Les préférences de dossier, de format et de résolution sont conservées dans `preferences.json` à côté de l’exécutable. L’analyse transmet l’identifiant de la vidéo à YouTube pour récupérer ses caractéristiques et sa miniature. **Mettre à jour yt-dlp** consulte GitHub et compare le SHA-256 de l’exécutable à la liste publiée par son éditeur avant remplacement. Les autres composants se mettent à jour manuellement. Les playlists, les directs en cours et les vidéos exigeant une connexion sortent du périmètre pris en charge.
+Le sélecteur en haut à droite permet de passer du **Français** à **English**. Le dossier, la langue et la résolution sont mémorisés dans `preferences.json` à côté de l’exécutable. Chaque lancement commence en MP4, même si vous aviez sélectionné un autre format lors de la session précédente. L’analyse transmet l’identifiant de la vidéo à YouTube pour récupérer ses caractéristiques et sa miniature. **Mettre à jour yt-dlp** consulte GitHub et compare le SHA-256 de l’exécutable à la liste publiée par son éditeur avant remplacement. Les autres composants se mettent à jour manuellement. Les playlists, les directs en cours et les vidéos exigeant une connexion sortent du périmètre pris en charge.
 
 ## Tests et contributions
 
