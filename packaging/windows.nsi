@@ -1,5 +1,7 @@
 ; YouTube Portable — Apache-2.0
 Unicode True
+!define MUI_ICON "download.ico"
+!define MUI_UNICON "download.ico"
 !include "MUI2.nsh"
 !include "x64.nsh"
 !include "LogicLib.nsh"
@@ -82,7 +84,7 @@ Section "$(Required)"
     WriteRegStr HKCU "${KEY}" "DisplayName" "${PRODUCT}"
     WriteRegStr HKCU "${KEY}" "DisplayVersion" "${VERSION}"
     WriteRegStr HKCU "${KEY}" "Publisher" "Juristique Labs"
-    WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\YouTube-Portable.exe"
+    WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\download.ico"
     WriteRegStr HKCU "${KEY}" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
     WriteRegDWORD HKCU "${KEY}" "NoModify" 1
     WriteRegDWORD HKCU "${KEY}" "NoRepair" 1
@@ -110,8 +112,8 @@ Section "Uninstall"
   ; Settings, videos and files not managed by this installer must survive.
   ; The application never owns pre-existing manual tools.
   RMDir "$INSTDIR\outils"
-  ; Keep personal settings and unrelated files. Only delete the locally
-  ; downloaded tools if their hash matches the embedded catalogue.
+  ; Preserve manually supplied and downloaded tools.
+
   SetOutPath "$TEMP"
   !include "remove-files.nsh"
   Delete "$INSTDIR\Uninstall.exe"

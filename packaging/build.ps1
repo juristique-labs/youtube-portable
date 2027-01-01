@@ -16,6 +16,7 @@ Copy-Item -LiteralPath $Binary -Destination "$payload\YouTube-Portable.exe"
 Copy-Item -LiteralPath "$root\components.json" $payload
 New-Item "$payload\licences" -ItemType Directory | Out-Null
 Copy-Item "$root\licences\COMPOSANTS.md","$root\licences\RUST-DEPENDENCIES.txt" "$payload\licences"
+Copy-Item "$root\licences\runtime" "$payload\licences" -Recurse
 Copy-Item "$root\licences\fonts" "$payload\licences" -Recurse
 Copy-Item "$root\NOTICE","$root\LICENSE","$root\README.md","$root\README.fr.md","$root\README.es.md","$root\README.zh-CN.md" $payload
 Copy-Item "$root\packaging\START.txt" $payload

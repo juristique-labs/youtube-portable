@@ -798,6 +798,41 @@ mod tests {
     }
 
     #[test]
+    fn incomplete_source_requires_a_fresh_transfer() {
+        let temp = tempfile::tempdir().unwrap();
+        let worker = world(temp.path());
+        let mut partial = Vec::new();
+        assert!(transfer(&worker, &mut &b"abc"[..], &mut partial, 6).is_err());
+        assert_eq!(partial, b"abc");
+        let mut fresh = Vec::new();
+        transfer(&worker, &mut &b"abcdef"[..], &mut fresh, 6).unwrap();
+        assert_eq!(fresh, b"abcdef");
+        assert!(configure(&worker, Mode::Local(temp.path().join("unavailable"))).is_err());
+        assert!(matches!(
+            configure(&worker, Mode::Check).unwrap(),
+            Outcome::Checked([State::Absent, State::Absent, State::Absent, State::Absent])
+        ));
+    }
+
+    #[test]
+    #[ignore = "YOUTUBE_TEST_TOOLS: qualified tools in a local directory"]
+    fn rollback_and_retry() {
+        let temp = tempfile::tempdir().unwrap();
+        let worker = world(temp.path());
+        let base = &worker.tools.folder;
+        let local = PathBuf::from(std::env::var_os("YOUTUBE_TEST_TOOLS").unwrap());
+        fs::create_dir(base).unwrap();
+        let stage = tempfile::tempdir_in(temp.path()).unwrap();
+        let name = &catalog()[0].file;
+        fs::copy(local.join(name), stage.path().join(name)).unwrap();
+        fs::write(base.join(name), b"previous").unwrap();
+        assert!(publish(&worker, base, stage.path(), &[0, 1]).is_err());
+        assert_eq!(fs::read(base.join(name)).unwrap(), b"previous");
+        assert!(!stage.path().join(name).exists());
+        configure(&worker, Mode::Local(local)).unwrap();
+        assert_eq!(guard_all(&worker).unwrap().len(), 4);
+    }
+    #[test]
     fn offline_failure_and_cancel_leave_old_files_untouched() {
         let tmp = tempfile::tempdir().unwrap();
         let w = world(tmp.path());
