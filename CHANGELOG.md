@@ -2,10 +2,10 @@
 
 ## 1.0.6
 
-- Installation et ZIP Windows x64 complets pour validation interne. Les quatre outils sont fournis, vérifiés et exécutés séparément.
+- Installation et ZIP Windows x64 complets. Les quatre outils sont fournis, vérifiés et exécutés séparément.
 - Adresse accessible dès l’ouverture, MP4 par défaut. Maintenance réservée à la vérification, à la réparation et aux mises à jour.
 - Installation avec sauvegarde des outils antérieurs et conservation des préférences.
-- Notices des logiciels tiers intégrées. Diffusion publique en attente de validation.
+- Notices des logiciels tiers intégrées. Révision d’emballage r1 : accès aux sources, guides et nom des deux paquets. Code de l’application inchangé par rapport au tag v1.0.6.
 
 ## 1.0.5
 
@@ -27,7 +27,7 @@
 
 ### English
 
-- Per-user Windows x64 installer and portable ZIP with all four tools and notices. Local candidates pending redistribution review.
+- Per-user Windows x64 installer and portable ZIP with all four tools and notices. Packaging revision r1 updates documentation, source links and artifact names only.
 - Spanish and Simplified Chinese UI and status messages. Embedded Noto Sans CJK SC under OFL 1.1.
 
 ## 1.0.2

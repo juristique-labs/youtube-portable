@@ -11,7 +11,10 @@ Unicode True
 !define PRODUCT "YouTube Portable"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\JuristiqueLabs.YouTubePortable"
 Name "${PRODUCT} ${VERSION}"
-OutFile "YouTube-Portable-${VERSION}-Setup-x64.exe"
+!ifndef ARTIFACT
+!define ARTIFACT "YouTube-Portable-${VERSION}-r1"
+!endif
+OutFile "${ARTIFACT}-Setup-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\YouTube Portable"
 RequestExecutionLevel user
 SetCompressor zlib

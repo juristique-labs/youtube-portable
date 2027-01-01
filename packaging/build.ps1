@@ -11,14 +11,14 @@ $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 $version=([regex]::Match([IO.File]::ReadAllText("$root\Cargo.toml"),'(?m)^version = "(\d+\.\d+\.\d+)"')).Groups[1].Value
 if(!$version){throw 'Cargo version'}
-$base="YouTube-Portable-$version"
+$base="YouTube-Portable-$version-r1"
 $payload=Join-Path $Staging 'payload'
 if(Test-Path -LiteralPath $Staging){throw "Staging directory already exists"}
 New-Item $payload -ItemType Directory -Force | Out-Null
 Copy-Item -LiteralPath $Binary -Destination "$payload\YouTube-Portable.exe"
 Copy-Item -LiteralPath "$root\components.json" $payload
 New-Item "$payload\licences" -ItemType Directory | Out-Null
-Copy-Item "$root\licences\COMPOSANTS.md","$root\licences\RUST-DEPENDENCIES.txt" "$payload\licences"
+Copy-Item "$root\licences\COMPOSANTS.md","$root\licences\SOURCES.md","$root\licences\RUST-DEPENDENCIES.txt" "$payload\licences"
 Copy-Item "$root\licences\runtime" "$payload\licences" -Recurse
 Copy-Item "$root\licences\fonts" "$payload\licences" -Recurse
 Copy-Item "$root\NOTICE","$root\LICENSE","$root\README.md","$root\README.fr.md","$root\README.es.md","$root\README.zh-CN.md" $payload
@@ -73,8 +73,9 @@ $remove+=foreach($d in Get-ChildItem $payload -Directory -Recurse | Sort-Object 
 Copy-Item "$root\packaging\windows.nsi","$root\packaging\download.ico" $Staging
 Push-Location $Staging
 try{
- & "$NSIS\makensis.exe" /INPUTCHARSET UTF8 /V2 "/DVERSION=$version" windows.nsi
+ & "$NSIS\makensis.exe" /INPUTCHARSET UTF8 /V2 "/DVERSION=$version" "/DARTIFACT=$base" windows.nsi
  if($LASTEXITCODE){throw 'NSIS'}
  SignProduct "$Staging\$base-Setup-x64.exe"
  [IO.Compression.ZipFile]::CreateFromDirectory($payload,"$Staging\$base-Portable-x64.zip",[IO.Compression.CompressionLevel]::Fastest,$false)
- Get-FileHash "$Staging\$base*"}finally{Pop-Location}
+ Get-FileHash "$Staging\$base*"
+}finally{Pop-Location}

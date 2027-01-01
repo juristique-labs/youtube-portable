@@ -1,6 +1,6 @@
 # YouTube Portable 1.0.6 — Composants / Components
 
-**Validation interne uniquement · Internal testing only · Solo pruebas internas · 仅供内部测试**
+[Sources et scripts / Sources and scripts / Fuentes y scripts / 源代码和脚本](SOURCES.md) · Windows x64 · 1.0.6-r1
 
 Les quatre exécutables sont déjà dans le dossier `outils`. Conservez ce dossier avec le programme. Au premier lancement, aucune installation séparée n'est nécessaire. En cas d'erreur, choisissez la réparation locale avec les exécutables ou téléchargements de référence, ou autorisez un nouveau téléchargement. Les versions et empreintes de contrôle sont fixées à la compilation. [components.json](../components.json) est leur copie lisible.
 
@@ -53,10 +53,10 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\outils\yt-dlp.exe, .\outils\ffmpeg
 - [NSIS 3.11](https://nsis.sourceforge.io/License), zlib/libpng installer with zlib compression. Licence incluse dans les distributions Windows : NSIS-COPYING.txt.
 - yt-dlp public RSA verification key / clé publique RSA de vérification, format BCRYPT_RSAPUBLIC_BLOB, [yt-dlp public key](https://github.com/yt-dlp/yt-dlp/blob/master/public.key). This key authenticates checksum lists. Elle authentifie les listes de sommes de contrôle.
 
-## Sources et statut des essais / Source availability and test status
+## Accès aux sources / Source access
 
-Ces liens identifient les projets et versions. Ils ne constituent pas une offre de sources correspondantes complètes. Les sources de toutes les bibliothèques liées aux outils GPL et les attributions transitives de Deno restent à valider avant diffusion. Ne pas redistribuer ces paquets d'essai hors de l'équipe de validation.
+Consultez [l’index des sources](SOURCES.md) pour les archives, les recettes et les limites de correspondance. Pour Gyan, la recette exacte et les correctifs éventuels ne sont pas établis. Les notices jointes à Deno documentent les composants identifiés sans certifier l’exhaustivité des attributions.
 
-These references identify upstream projects and versions. They are not a complete corresponding source offer. Full source coverage for the GPL tools and Deno attributions still require verification. Keep both test packages internal.
+See the [source index](SOURCES.md) for archives, build recipes and limitations. The precise Gyan build scripts and any local patches are unconfirmed. The Deno notices cover identified components; complete attribution has not been established.
 
 Respectez les conditions de YouTube et les droits des titulaires des contenus. Ce projet indépendant, sans affiliation avec YouTube ou Google, est réservé aux téléchargements autorisés. Use only material you are authorised to download. This independent project is unaffiliated with YouTube and Google.

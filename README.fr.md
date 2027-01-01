@@ -8,12 +8,12 @@ Cette application indépendante et non officielle est développée sans affiliat
 
 ## Télécharger pour Windows 10 et 11 · 64 bits
 
-**Paquets complets en validation interne.** La mise en ligne reste soumise à la décision de l’éditeur et aux conditions de redistribution des composants.
+**Paquets Windows · révision d’emballage r1.** [Sources des outils et références de compilation](licences/SOURCES.md) · [Notices des composants](licences/COMPOSANTS.md).
 
 Choisissez un seul paquet. Les deux incluent yt-dlp, FFmpeg, FFprobe et Deno. Le ZIP des sources ne contient pas ces programmes.
 
-- **Installation recommandée** — ouvrez `YouTube-Portable-1.0.6-Setup-x64.exe`. Choisissez la langue et, si vous le souhaitez, le raccourci Bureau. Lancez **YouTube Portable** depuis Démarrer. Pour une mise à jour, fermez le logiciel et relancez l’installateur. Les préférences sont conservées. Pour le retirer, utilisez les paramètres Applications de Windows.
-- **Version portable** — faites un clic droit sur `YouTube-Portable-1.0.6-Portable-x64.zip` et choisissez **Extraire tout**. Ouvrez ensuite `YouTube-Portable.exe`. Déplacez le dossier entier, y compris `outils`, si vous changez d’emplacement.
+- **Installation recommandée** — ouvrez `YouTube-Portable-1.0.6-r1-Setup-x64.exe`. Choisissez la langue et, si vous le souhaitez, le raccourci Bureau. Lancez **YouTube Portable** depuis Démarrer. Pour une mise à jour, fermez le logiciel et relancez l’installateur. Les préférences sont conservées. Pour le retirer, utilisez les paramètres Applications de Windows.
+- **Version portable** — faites un clic droit sur `YouTube-Portable-1.0.6-r1-Portable-x64.zip` et choisissez **Extraire tout**. Ouvrez ensuite `YouTube-Portable.exe`. Déplacez le dossier entier, y compris `outils`, si vous changez d’emplacement.
 
 ## Premier lancement
 

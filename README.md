@@ -8,12 +8,12 @@ This is an independent, unofficial project with no affiliation with or endorseme
 
 ## Download for Windows 10 and 11 · 64-bit
 
-**Internal validation only.** Public distribution requires release approval and compliance with third-party terms.
+**Windows packages · packaging revision r1.** [Tool sources and build references](licences/SOURCES.md) · [Third-party notices](licences/COMPOSANTS.md).
 
 Choose one package. Both include yt-dlp, FFmpeg, FFprobe and Deno. The source archive excludes their binaries.
 
-- **Recommended installer** — run `YouTube-Portable-1.0.6-Setup-x64.exe`. Pick your language and optionally create a desktop shortcut. Open **YouTube Portable** from Start. To upgrade, close the app and run the new installer. It keeps your settings. To uninstall, use Windows Settings → Apps.
-- **Portable ZIP** — right-click `YouTube-Portable-1.0.6-Portable-x64.zip`, choose **Extract All** and open `YouTube-Portable.exe`. Keep the entire folder together, including `outils`, when moving it.
+- **Recommended installer** — run `YouTube-Portable-1.0.6-r1-Setup-x64.exe`. Pick your language and optionally create a desktop shortcut. Open **YouTube Portable** from Start. To upgrade, close the app and run the new installer. It keeps your settings. To uninstall, use Windows Settings → Apps.
+- **Portable ZIP** — right-click `YouTube-Portable-1.0.6-r1-Portable-x64.zip`, choose **Extract All** and open `YouTube-Portable.exe`. Keep the entire folder together, including `outils`, when moving it.
 
 ## First launch
 
