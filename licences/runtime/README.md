@@ -1,4 +1,4 @@
-# YouTube Portable 1.0.6 — Attribution / Notices
+# YouTube Portable 1.0.7 — Attribution / Notices
 
 The original download glyph for this candidate is defined by packaging/icon.ps1.
 The rounded tile, arrow and bar are constructed from coordinates using Windows

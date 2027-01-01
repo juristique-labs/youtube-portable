@@ -1,4 +1,4 @@
-YouTube Portable 1.0.6 • Windows 10/11 x64 • 1.0.6-r1
+YouTube Portable 1.0.7 • Windows 10/11 x64
 
 FR — Extrayez tout le ZIP, puis ouvrez YouTube-Portable.exe. Gardez le dossier outils à ses côtés. Collez le lien et cliquez sur Analyser une fois le contrôle local terminé. MP4 est sélectionné par défaut. Utilisez uniquement des contenus autorisés.
 EN — Extract the full ZIP and launch YouTube-Portable.exe. Keep outils next to it. Paste the link and select Analyze once the local check finishes. MP4 is the default. Save authorized content only.

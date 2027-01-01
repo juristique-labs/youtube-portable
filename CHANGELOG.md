@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.0.7
+
+- Mise à jour signée de yt-dlp : validation avant remplacement et restauration conjointe de la preuve et du programme en cas d’erreur.
+- Installation Windows : contrôle local des composants, restauration automatique des fichiers gérés en cas d’échec et nettoyage des copies identiques reconnues.
+- Compression renforcée pour les deux distributions Windows x64 complètes.
+
 ## 1.0.6
 
 - Installation et ZIP Windows x64 complets. Les quatre outils sont fournis, vérifiés et exécutés séparément.

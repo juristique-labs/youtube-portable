@@ -1,8 +1,8 @@
 # YouTube Portable
 
-[English](README.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [Contribuer](https://github.com/juristique-labs/youtube-portable/blob/v1.0.6/CONTRIBUTING.md#contribuer) · [Composants tiers](licences/COMPOSANTS.md#installation-fr)
+[English](README.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [Contribuer](https://github.com/juristique-labs/youtube-portable/blob/v1.0.7/CONTRIBUTING.md#contribuer) · [Composants tiers](licences/COMPOSANTS.md#installation-fr)
 
-YouTube Portable 1.0.6 est une application Windows x64 en français, anglais, espagnol et chinois simplifié qui permet d’enregistrer des vidéos YouTube individuelles dont le téléchargement est autorisé. Le projet est publié sous la marque [Juristique®](https://www.juristique.org) et développé au sein de [Juristique Labs](https://github.com/juristique-labs).
+YouTube Portable 1.0.7 est une application Windows x64 en français, anglais, espagnol et chinois simplifié qui permet d’enregistrer des vidéos YouTube individuelles dont le téléchargement est autorisé. Le projet est publié sous la marque [Juristique®](https://www.juristique.org) et développé au sein de [Juristique Labs](https://github.com/juristique-labs).
 
 Cette application indépendante et non officielle est développée sans affiliation avec YouTube ou Google et sans leur approbation. Réservez son usage aux contenus dont le téléchargement respecte les [conditions d’utilisation de YouTube](https://www.youtube.com/static?gl=FR&template=terms), le droit applicable et les autorisations des titulaires des droits. L’accès public à une vidéo ne suffit pas à autoriser son téléchargement.
 
@@ -12,14 +12,14 @@ Cette application indépendante et non officielle est développée sans affiliat
 
 Choisissez un seul paquet. Les deux incluent yt-dlp, FFmpeg, FFprobe et Deno. Le ZIP des sources ne contient pas ces programmes.
 
-- **Installation recommandée** — ouvrez `YouTube-Portable-1.0.6-r1-Setup-x64.exe`. Choisissez la langue et, si vous le souhaitez, le raccourci Bureau. Lancez **YouTube Portable** depuis Démarrer. Pour une mise à jour, fermez le logiciel et relancez l’installateur. Les préférences sont conservées. Pour le retirer, utilisez les paramètres Applications de Windows.
-- **Version portable** — faites un clic droit sur `YouTube-Portable-1.0.6-r1-Portable-x64.zip` et choisissez **Extraire tout**. Ouvrez ensuite `YouTube-Portable.exe`. Déplacez le dossier entier, y compris `outils`, si vous changez d’emplacement.
+- **Installation recommandée** — ouvrez `YouTube-Portable-1.0.7-Setup-x64.exe`. Choisissez la langue et, si vous le souhaitez, le raccourci Bureau. Lancez **YouTube Portable** depuis Démarrer. Pour une mise à jour, fermez le logiciel et relancez l’installateur. Les préférences sont conservées. Pour le retirer, utilisez les paramètres Applications de Windows.
+- **Version portable** — faites un clic droit sur `YouTube-Portable-1.0.7-Portable-x64.zip` et choisissez **Extraire tout**. Ouvrez ensuite `YouTube-Portable.exe`. Déplacez le dossier entier, y compris `outils`, si vous changez d’emplacement.
 
 ## Premier lancement
 
 Collez votre lien dès l’ouverture. La vérification locale se déroule en arrière-plan, sans téléchargement. Quand les quatre outils sont valides, choisissez **Analyser**. MP4 est sélectionné par défaut. La connexion Internet est nécessaire pour consulter et enregistrer une vidéo en ligne.
 
-En cas de fichier absent ou endommagé, fermez les autres instances. Dans la maintenance, choisissez le dossier `outils` d’une copie saine ou autorisez la récupération des fichiers officiels. Après réparation, cliquez sur **Continuer vers les téléchargements**. Une mise à niveau par l’installateur conserve l’ancien dossier `outils` à côté du nouveau dans une sauvegarde portant le suffixe `.previous-tools`. Conservez-la si elle contient des fichiers personnels. Pour actualiser yt-dlp, importez le dossier contenant yt-dlp.exe, SHA2-256SUMS et SHA2-256SUMS.sig de la même [version officielle](https://github.com/yt-dlp/yt-dlp/releases).
+En cas de fichier absent ou endommagé, fermez les autres instances. Dans la maintenance, choisissez le dossier `outils` d’une copie saine ou autorisez la récupération des fichiers officiels. Après réparation, cliquez sur **Continuer vers les téléchargements**. Si la vérification échoue, le programme restaure les fichiers gérés. En cas de restauration interrompue, conservez le dossier .ytp-transaction. Pour actualiser yt-dlp, importez le dossier contenant yt-dlp.exe, SHA2-256SUMS et SHA2-256SUMS.sig de la même [version officielle](https://github.com/yt-dlp/yt-dlp/releases).
 
 ## Fonctionnalités
 
@@ -65,11 +65,11 @@ Pour déplacer l’application, conservez le dossier `outils` à côté de l’e
 
 Le sélecteur en haut à droite permet de passer du **Français** à **English**. Le dossier, la langue et la résolution sont mémorisés dans `preferences.json` à côté de l’exécutable. Chaque lancement commence en MP4, même si vous aviez sélectionné un autre format lors de la session précédente. L’analyse transmet l’identifiant de la vidéo à YouTube pour récupérer ses caractéristiques et sa miniature.  Les playlists, les directs en cours et les vidéos exigeant une connexion sortent du périmètre pris en charge.
 
-Voir la [procédure de création des deux paquets Windows](https://github.com/juristique-labs/youtube-portable/blob/v1.0.6/CONTRIBUTING.md#windows-packages--distribution-windows).
+Voir la [procédure de création des deux paquets Windows](https://github.com/juristique-labs/youtube-portable/blob/v1.0.7/CONTRIBUTING.md#windows-packages--distribution-windows).
 
 ## Tests et contributions
 
-Les tests par défaut s’exécutent localement. Des tests facultatifs nécessitent des outils externes ou un accès au réseau. Le [guide de contribution](https://github.com/juristique-labs/youtube-portable/blob/v1.0.6/CONTRIBUTING.md#contribuer) décrit leurs conditions, le signalement des anomalies, les contrôles de qualité et la proposition de modifications.
+Les tests par défaut s’exécutent localement. Des tests facultatifs nécessitent des outils externes ou un accès au réseau. Le [guide de contribution](https://github.com/juristique-labs/youtube-portable/blob/v1.0.7/CONTRIBUTING.md#contribuer) décrit leurs conditions, le signalement des anomalies, les contrôles de qualité et la proposition de modifications.
 
 ## Licence
 

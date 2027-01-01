@@ -13,5 +13,11 @@ mod model;
 mod windows;
 
 fn main() -> eframe::Result {
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|arg| arg == "--check-installation")
+    {
+        std::process::exit(i32::from(engine::Tools::check_installation().is_err()));
+    }
     app::run()
 }

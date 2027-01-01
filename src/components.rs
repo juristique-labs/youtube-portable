@@ -141,26 +141,13 @@ fn upgrade(w: &Worker, from: &Path) -> io::Result<()> {
         return Err(invalid());
     }
     drop(lock);
-    let staged = stage.join(signed::PROOF);
-    fs::write(&staged, &proof)?;
-    let old = if proof_target.try_exists()? {
-        regular(&proof_target)?;
-        let saved = stage.join("prior");
-        fs::copy(&proof_target, &saved)?;
-        Some(saved)
-    } else {
-        None
-    };
-    windows::move_file(&staged, &proof_target, old.is_some())?;
-    if let Err(e) = publish(w, base, stage, &[0]) {
-        if let Some(path) = old {
-            windows::move_file(&path, &proof_target, true)?
-        } else {
-            fs::remove_file(proof_target)?
-        }
-        return Err(e);
-    }
-    Ok(())
+    // validate() resolves the proof next to the executable being verified.
+    // Keep both in staging until they can be published and rolled back together.
+    let mut record = File::create_new(stage.join(signed::PROOF))?;
+    record.write_all(&proof)?;
+    record.sync_all()?;
+    drop(record);
+    publish(w, base, stage, &[0], Some(&proof))
 }
 
 fn invalid() -> io::Error {
@@ -469,7 +456,7 @@ fn manager(w: &Worker, mode: &Mode) -> super::Result<Outcome> {
         saved.push(i);
     }
     w.check_cancel()?;
-    publish(w, base, stage, &saved).map_err(problem)?;
+    publish(w, base, stage, &saved, None).map_err(problem)?;
     Ok(Outcome::Checked([State::Verified; 4]))
 }
 
@@ -668,34 +655,67 @@ fn probe(w: &Worker, path: &Path, t: &Tool, cwd: &Path) -> super::Result<()> {
 
 // Keep the old contents until the entire batch has passed its smoke checks.
 // Each destination is replaced atomically on its own volume.
-fn publish(w: &Worker, base: &Path, stage: &Path, indices: &[usize]) -> io::Result<()> {
+fn publish(
+    w: &Worker,
+    base: &Path,
+    stage: &Path,
+    indices: &[usize],
+    proof: Option<&[u8]>,
+) -> io::Result<()> {
+    if proof.is_some() && indices != [0] {
+        return Err(invalid());
+    }
+    // Never discard the only copy of an earlier failed rollback.
+    if fs::read_dir(base)?.any(|item| {
+        item.is_ok_and(|entry| entry.file_name().to_string_lossy().starts_with(".restore-"))
+    }) {
+        return Err(io::Error::other(tr(
+            "Une restauration reste en attente dans .restore-.",
+            "A recovery is pending in .restore-.",
+            "Hay una restauración pendiente en .restore-.",
+            "请先完成 .restore- 中的恢复。",
+        )));
+    }
     let mut replaced: Vec<(PathBuf, Option<PathBuf>)> = Vec::new();
     let restore = tempfile::Builder::new()
         .prefix(".restore-")
         .tempdir_in(base)?;
     let result = (|| -> io::Result<()> {
-        for i in indices {
-            if w.cancel.load(std::sync::atomic::Ordering::Relaxed) {
-                return Err(interrupted());
-            }
-            let t = &catalog()[*i];
-            let target = base.join(&t.file);
+        let mut replace = |name: &str| -> io::Result<()> {
+            w.check_cancel().map_err(|_| interrupted())?;
+            let target = base.join(name);
             let backup = if target.try_exists()? {
                 regular(&target)?;
-                let backup = restore.path().join(&t.file);
+                let backup = restore.path().join(name);
                 fs::hard_link(&target, &backup)
                     .or_else(|_| fs::copy(&target, &backup).map(|_| ()))?;
                 Some(backup)
             } else {
                 None
             };
-            let staged = stage.join(&t.file);
-            let _verified = validate(w, &staged, t)?;
-            drop(_verified);
-            windows::move_file(&staged, &target, backup.is_some())?;
+            windows::move_file(&stage.join(name), &target, backup.is_some())?;
             replaced.push((target, backup));
+            Ok(())
+        };
+        for i in indices {
+            let t = &catalog()[*i];
+            // Recheck the staged executable while its detached proof is still present.
+            drop(validate(w, &stage.join(&t.file), t)?);
+            replace(&t.file)?;
         }
+        if let Some(record) = proof {
+            if signed::read(stage, signed::PROOF)? != record {
+                return Err(invalid());
+            }
+            replace(signed::PROOF)?;
+        }
+        w.check_cancel().map_err(|_| interrupted())?;
         let _guards = guard_all(w)?;
+        if let Some(record) = proof
+            && signed::read(base, signed::PROOF)? != record
+        {
+            return Err(invalid());
+        }
         Ok(())
     })();
     if result.is_err() {
@@ -741,6 +761,65 @@ pub(super) fn guard_all(w: &Worker) -> io::Result<Vec<File>> {
         .map(|t| validate(w, &w.tools.folder.join(&t.file), t))
         .collect()
 }
+
+// Former NSIS versions renamed the entire tools folder to nsXXXXX.tmp.previous-tools.
+// Only discard known, byte-identical copies. Never recurse, follow links or remove
+// unknown files, edited executables, preferences, or signed imports.
+fn legacy_name(value: &str) -> bool {
+    let Some(stem) = value.strip_suffix(".tmp.previous-tools") else {
+        return false;
+    };
+    let bytes = stem.as_bytes();
+    bytes.len() == 7
+        && bytes.starts_with(b"ns")
+        && bytes[2].is_ascii_alphanumeric()
+        && bytes[3..].iter().all(u8::is_ascii_hexdigit)
+}
+
+fn prune_duplicates(w: &Worker, old: &Path) -> io::Result<()> {
+    directory(old)?;
+    for item in catalog() {
+        let path = old.join(&item.file);
+        if !path.try_exists()? {
+            continue;
+        }
+        let mut f = file_guard(&path)?;
+        if f.metadata()?.len() != item.bytes || hash(w, &mut f, item.bytes)? != item.exe_sha256 {
+            continue;
+        }
+        let current = w.tools.folder.join(&item.file);
+        if item.file == "yt-dlp.exe"
+            && (fs::metadata(&current)?.len() != item.bytes
+                || hash(w, &mut file_guard(&current)?, item.bytes)? != item.exe_sha256)
+        {
+            continue;
+        }
+        drop(f);
+        fs::remove_file(path)?;
+    }
+    // A personal file, even one in a backup, keeps this directory alive.
+    if fs::read_dir(old)?.next().is_none() {
+        fs::remove_dir(old)?;
+    }
+    Ok(())
+}
+
+pub(super) fn check_bundle(w: &Worker) -> io::Result<()> {
+    let base = &w.tools.portable;
+    directory(base)?;
+    if fs::read(base.join("components.json"))? != include_bytes!("../components.json") {
+        return Err(invalid());
+    }
+    let _locked = guard_all(w)?;
+    // Maintenance is best-effort, and only after validation of the replacement.
+    for entry in fs::read_dir(base)?.flatten() {
+        if entry.file_name().to_str().is_some_and(legacy_name) {
+            let _ = prune_duplicates(w, &entry.path());
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -826,7 +905,7 @@ mod tests {
         let name = &catalog()[0].file;
         fs::copy(local.join(name), stage.path().join(name)).unwrap();
         fs::write(base.join(name), b"previous").unwrap();
-        assert!(publish(&worker, base, stage.path(), &[0, 1]).is_err());
+        assert!(publish(&worker, base, stage.path(), &[0, 1], None).is_err());
         assert_eq!(fs::read(base.join(name)).unwrap(), b"previous");
         assert!(!stage.path().join(name).exists());
         configure(&worker, Mode::Local(local)).unwrap();
@@ -889,5 +968,116 @@ mod tests {
         data[last] ^= 1;
         assert!(signed::decode(&data).is_err());
         assert!(signed::decode(&data[..100]).is_err());
+    }
+    #[test]
+    #[ignore = "YOUTUBE_TEST_TOOLS, YOUTUBE_SIGNED_DIR and YOUTUBE_UPDATE_DIR: two official Windows releases"]
+    fn signed_update_publishes_and_rolls_back_both_files() {
+        let temp = tempfile::tempdir().unwrap();
+        let worker = world(temp.path());
+        let local = PathBuf::from(std::env::var_os("YOUTUBE_TEST_TOOLS").unwrap());
+        let initial = PathBuf::from(std::env::var_os("YOUTUBE_SIGNED_DIR").unwrap());
+        let folder = PathBuf::from(std::env::var_os("YOUTUBE_UPDATE_DIR").unwrap());
+        let base = &worker.tools.folder;
+        configure(&worker, Mode::Local(local)).unwrap();
+        let exe = base.join(&catalog()[0].file);
+        let target = base.join(signed::PROOF);
+        let proof = |dir: &Path| {
+            let mut proof = signed::read(dir, "SHA2-256SUMS.sig").unwrap();
+            proof.extend(signed::read(dir, "SHA2-256SUMS").unwrap());
+            proof
+        };
+        let old = proof(&initial);
+        let new = proof(&folder);
+        let (old_time, old_hash) = signed::decode(&old).unwrap();
+        let (new_time, new_hash) = signed::decode(&new).unwrap();
+        assert_eq!(old_hash, catalog()[0].exe_sha256);
+        assert!(new_time > old_time && new_hash != old_hash);
+        let digest = || {
+            let mut file = File::open(&exe).unwrap();
+            let size = file.metadata().unwrap().len();
+            hash(&worker, &mut file, size).unwrap()
+        };
+        let clean = || {
+            assert!(
+                fs::read_dir(base).unwrap().all(|e| !e
+                    .unwrap()
+                    .file_name()
+                    .to_string_lossy()
+                    .starts_with('.'))
+            );
+        };
+        fs::write(&target, &old).unwrap();
+        // Windows permits a read but denies replacement of the locked proof.
+        let held = file_guard(&target).unwrap();
+        assert!(configure(&worker, Mode::Upgrade(folder.clone())).is_err());
+        drop(held);
+        assert_eq!(signed::read(base, signed::PROOF).unwrap(), old);
+        assert_eq!(digest(), old_hash);
+        clean();
+        // Force final validation to fail after both moves, with no prior proof.
+        fs::remove_file(&target).unwrap();
+        let other = base.join(&catalog()[1].file);
+        let saved = temp.path().join("hold");
+        fs::rename(&other, &saved).unwrap();
+        assert!(upgrade(&worker, &folder).is_err());
+        fs::rename(&saved, &other).unwrap();
+        assert!(!target.exists());
+        assert_eq!(digest(), old_hash);
+        clean();
+        configure(&worker, Mode::Upgrade(folder.clone())).unwrap();
+        assert_eq!(digest(), new_hash);
+        assert_eq!(signed::read(base, signed::PROOF).unwrap(), new);
+        assert_eq!(guard_all(&world(temp.path())).unwrap().len(), 4);
+        for source in [folder, initial] {
+            assert!(upgrade(&worker, &source).is_err());
+        }
+        assert_eq!(digest(), new_hash);
+        assert_eq!(signed::read(base, signed::PROOF).unwrap(), new);
+        clean();
+    }
+    #[test]
+    fn backup_name_is_specific() {
+        assert!(legacy_name("nsa01Bf.tmp.previous-tools"));
+        for other in [
+            "outils.previous-tools",
+            "perso.tmp.previous-tools",
+            "nsx1234.tmp.previous-tools.1",
+            "nsx1234.txt.previous-tools",
+        ] {
+            assert!(!legacy_name(other));
+        }
+    }
+
+    #[test]
+    #[ignore = "YOUTUBE_TEST_TOOLS: real offline tools"]
+    fn only_known_legacy_copies_are_retired() {
+        let temp = tempfile::tempdir().unwrap();
+        let worker = world(temp.path());
+        let local = PathBuf::from(std::env::var_os("YOUTUBE_TEST_TOOLS").unwrap());
+        configure(&worker, Mode::Local(local)).unwrap();
+        fs::write(
+            temp.path().join("components.json"),
+            include_bytes!("../components.json"),
+        )
+        .unwrap();
+        let old = temp.path().join("nsa0B13.tmp.previous-tools");
+        fs::create_dir(&old).unwrap();
+        let original = &catalog()[0].file;
+        fs::hard_link(worker.tools.folder.join(original), old.join(original)).unwrap();
+        let user = old.join("clip.mp4");
+        fs::write(&user, b"untouched").unwrap();
+        let other = old.join(&catalog()[1].file);
+        fs::write(&other, b"custom").unwrap();
+        let missing = worker.tools.folder.join(&catalog()[3].file);
+        let held = temp.path().join("spare");
+        fs::rename(&missing, &held).unwrap();
+        assert!(check_bundle(&worker).is_err());
+        assert!(old.join(original).exists());
+        fs::rename(&held, &missing).unwrap();
+        check_bundle(&worker).unwrap();
+        assert!(!old.join(original).exists());
+        assert_eq!(fs::read(&user).unwrap(), b"untouched");
+        assert_eq!(fs::read(&other).unwrap(), b"custom");
+        assert_eq!(guard_all(&worker).unwrap().len(), 4);
     }
 }

@@ -1,4 +1,4 @@
-# YouTube Portable 1.0.6 · Sources / Source code · Windows x64 r1
+# YouTube Portable 1.0.7 · Sources / Source code · Windows x64
 
 **FR** — Cet index accompagne l’installateur et le ZIP. Pour consulter les sources, ouvrez les liens HTTPS ci-dessous ou copiez les adresses depuis ce fichier texte. Aucun compte de notre projet ni paiement supplémentaire n’est requis. Les liens externes renvoient à des tiers. Les révisions candidates sont identifiées comme telles.
 
@@ -9,7 +9,7 @@
 
 ## YouTube Portable
 
-[Code original 1.0.6 / Original application](https://github.com/juristique-labs/youtube-portable/tree/v1.0.6) · [Apache 2.0](../LICENSE) · [NOTICE](../NOTICE). © 2026 Pascal FROMAGER. Juristique® · Juristique Labs. The r1 packaging patch and source archive accompany the Windows packages. Only the packaging and documents differ from the original tag. The four tools are separate executables with their own terms.
+[Code original 1.0.7 / Original application](https://github.com/juristique-labs/youtube-portable/tree/v1.0.7) · [Apache 2.0](../LICENSE) · [NOTICE](../NOTICE). © 2026 Pascal FROMAGER. Juristique® · Juristique Labs. The source ZIP includes the Rust code, the installer recipe and the guides for 1.0.7. The four tools are separate executables with their own terms.
 
 ## yt-dlp.exe · 2026.11.23 · Windows x64
 

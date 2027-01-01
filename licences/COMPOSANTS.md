@@ -1,6 +1,6 @@
-# YouTube Portable 1.0.6 — Composants / Components
+# YouTube Portable 1.0.7 — Composants / Components
 
-[Sources et scripts / Sources and scripts / Fuentes y scripts / 源代码和脚本](SOURCES.md) · Windows x64 · 1.0.6-r1
+[Sources et scripts / Sources and scripts / Fuentes y scripts / 源代码和脚本](SOURCES.md) · Windows x64 · 1.0.7
 
 Les quatre exécutables sont déjà dans le dossier `outils`. Conservez ce dossier avec le programme. Au premier lancement, aucune installation séparée n'est nécessaire. En cas d'erreur, choisissez la réparation locale avec les exécutables ou téléchargements de référence, ou autorisez un nouveau téléchargement. Les versions et empreintes de contrôle sont fixées à la compilation. [components.json](../components.json) est leur copie lisible.
 

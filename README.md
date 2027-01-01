@@ -1,8 +1,8 @@
 # YouTube Portable
 
-[Lire en français](README.fr.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [Contributing](https://github.com/juristique-labs/youtube-portable/blob/v1.0.6/CONTRIBUTING.md) · [Third-party components](licences/COMPOSANTS.md)
+[Lire en français](README.fr.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [Contributing](https://github.com/juristique-labs/youtube-portable/blob/v1.0.7/CONTRIBUTING.md) · [Third-party components](licences/COMPOSANTS.md)
 
-YouTube Portable 1.0.6 is a Windows x64 desktop application for saving individual YouTube videos you are authorized to download. The interface is available in French, English, Spanish and Simplified Chinese. Published under the [Juristique®](https://www.juristique.org) brand and developed within [Juristique Labs](https://github.com/juristique-labs).
+YouTube Portable 1.0.7 is a Windows x64 desktop application for saving individual YouTube videos you are authorized to download. The interface is available in French, English, Spanish and Simplified Chinese. Published under the [Juristique®](https://www.juristique.org) brand and developed within [Juristique Labs](https://github.com/juristique-labs).
 
 This is an independent, unofficial project with no affiliation with or endorsement by YouTube or Google. Download content only when permitted by the [YouTube Terms of Service](https://www.youtube.com/static?template=terms), applicable law and the rights you hold or have obtained. Public access to a video alone does not grant permission to download it.
 
@@ -12,14 +12,14 @@ This is an independent, unofficial project with no affiliation with or endorseme
 
 Choose one package. Both include yt-dlp, FFmpeg, FFprobe and Deno. The source archive excludes their binaries.
 
-- **Recommended installer** — run `YouTube-Portable-1.0.6-r1-Setup-x64.exe`. Pick your language and optionally create a desktop shortcut. Open **YouTube Portable** from Start. To upgrade, close the app and run the new installer. It keeps your settings. To uninstall, use Windows Settings → Apps.
-- **Portable ZIP** — right-click `YouTube-Portable-1.0.6-r1-Portable-x64.zip`, choose **Extract All** and open `YouTube-Portable.exe`. Keep the entire folder together, including `outils`, when moving it.
+- **Recommended installer** — run `YouTube-Portable-1.0.7-Setup-x64.exe`. Pick your language and optionally create a desktop shortcut. Open **YouTube Portable** from Start. To upgrade, close the app and run the new installer. It keeps your settings. To uninstall, use Windows Settings → Apps.
+- **Portable ZIP** — right-click `YouTube-Portable-1.0.7-Portable-x64.zip`, choose **Extract All** and open `YouTube-Portable.exe`. Keep the entire folder together, including `outils`, when moving it.
 
 ## First launch
 
 Paste your link immediately. Verification runs locally in the background. Once ready, click **Analyze**. MP4 is selected by default. Online videos require Internet access.
 
-For repair, close other instances and select the `outils` directory of a known good copy or approve official downloads. Click **Continue to downloads** when ready. Setup moves an existing tools directory to a separate `.previous-tools` backup in the application folder. Keep any personal files there. For signed yt-dlp updates, import yt-dlp.exe, SHA2-256SUMS and SHA2-256SUMS.sig together from one [official release](https://github.com/yt-dlp/yt-dlp/releases).
+For repair, close other instances and select the `outils` directory of a known good copy or approve official downloads. Click **Continue to downloads** when ready. If verification fails, setup restores managed files. Keep any interrupted .ytp-transaction folder for recovery. For signed yt-dlp updates, import yt-dlp.exe, SHA2-256SUMS and SHA2-256SUMS.sig together from one [official release](https://github.com/yt-dlp/yt-dlp/releases).
 
 ## Features
 
@@ -65,11 +65,11 @@ Keep the executable and `outils` together when moving the application. The Rust 
 
 The application stores your language, destination and resolution in `preferences.json` beside the executable. Each launch starts in standard MP4, regardless of the previous session’s format. It sends the video ID to YouTube for analysis and thumbnail retrieval.  Playlists, active live streams and videos requiring sign-in are outside the supported scope.
 
-See the [Windows packaging recipe](https://github.com/juristique-labs/youtube-portable/blob/v1.0.6/CONTRIBUTING.md#windows-packages--distribution-windows) for installer and portable builds.
+See the [Windows packaging recipe](https://github.com/juristique-labs/youtube-portable/blob/v1.0.7/CONTRIBUTING.md#windows-packages--distribution-windows) for installer and portable builds.
 
 ## Tests and contributions
 
-The default suite runs locally. Optional integration tests require external tools or network access. The [contribution guide](https://github.com/juristique-labs/youtube-portable/blob/v1.0.6/CONTRIBUTING.md#tests) describes the environment variables, authorized media and commands for each one. It also covers bug reports, formatting, security checks and pull requests.
+The default suite runs locally. Optional integration tests require external tools or network access. The [contribution guide](https://github.com/juristique-labs/youtube-portable/blob/v1.0.7/CONTRIBUTING.md#tests) describes the environment variables, authorized media and commands for each one. It also covers bug reports, formatting, security checks and pull requests.
 
 ## License
 

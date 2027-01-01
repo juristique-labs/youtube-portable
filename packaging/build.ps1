@@ -11,7 +11,7 @@ $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 $version=([regex]::Match([IO.File]::ReadAllText("$root\Cargo.toml"),'(?m)^version = "(\d+\.\d+\.\d+)"')).Groups[1].Value
 if(!$version){throw 'Cargo version'}
-$base="YouTube-Portable-$version-r1"
+$base="YouTube-Portable-$version"
 $payload=Join-Path $Staging 'payload'
 if(Test-Path -LiteralPath $Staging){throw "Staging directory already exists"}
 New-Item $payload -ItemType Directory -Force | Out-Null
@@ -70,12 +70,32 @@ $remove+=foreach($d in Get-ChildItem $payload -Directory -Recurse | Sort-Object 
  'RMDir "$INSTDIR\'+[IO.Path]::GetRelativePath($payload,$d.FullName)+'"'
 }
 [IO.File]::WriteAllLines("$Staging\remove-files.nsh",[string[]]$remove)
+# One allow-list for deployment and cleanup. Settings are created only when absent.
+$names=@(Get-ChildItem -LiteralPath $payload -Recurse -Force -File | ForEach-Object {
+ [IO.Path]::GetRelativePath($payload,$_.FullName)
+} | Sort-Object)
+$names+=@('download.ico','Uninstall.exe')
+$subdirs=@(Get-ChildItem -LiteralPath $payload -Directory -Recurse | ForEach-Object {
+ [IO.Path]::GetRelativePath($payload,$_.FullName)
+} | Sort-Object Length)
+$deploy=@(foreach($dir in $subdirs){'!insertmacro SafeDirectory "' + $dir + '"'})
+$deploy+=foreach($name in $names){'!insertmacro Publish "' + $name + '"'}
+$cleanup=foreach($side in 'new','old'){
+ foreach($f in $names+'preferences.json'){
+  'Delete "$Txn\'+$side+'\'+$f+'"'
+ }
+ foreach($dir in $subdirs | Sort-Object Length -Descending){
+  'RMDir "$Txn\'+$side+'\'+$dir+'"'
+ }
+}
+[IO.File]::WriteAllLines("$Staging\publish.nsh",[string[]]$deploy)
+[IO.File]::WriteAllLines("$Staging\cleanup.nsh",[string[]]$cleanup)
 Copy-Item "$root\packaging\windows.nsi","$root\packaging\download.ico" $Staging
 Push-Location $Staging
 try{
  & "$NSIS\makensis.exe" /INPUTCHARSET UTF8 /V2 "/DVERSION=$version" "/DARTIFACT=$base" windows.nsi
  if($LASTEXITCODE){throw 'NSIS'}
  SignProduct "$Staging\$base-Setup-x64.exe"
- [IO.Compression.ZipFile]::CreateFromDirectory($payload,"$Staging\$base-Portable-x64.zip",[IO.Compression.CompressionLevel]::Fastest,$false)
+ [IO.Compression.ZipFile]::CreateFromDirectory($payload,"$Staging\$base-Portable-x64.zip",[IO.Compression.CompressionLevel]::Optimal,$false)
  Get-FileHash "$Staging\$base*"
 }finally{Pop-Location}

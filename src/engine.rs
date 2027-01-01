@@ -74,6 +74,19 @@ pub struct Tools {
 }
 
 impl Tools {
+    // Called by the per-user installer before it commits the managed files.
+    // No network access, user settings or external engines are needed here.
+    pub(crate) fn check_installation() -> io::Result<()> {
+        let (sender, _) = mpsc::channel();
+        let worker = Worker {
+            tools: Self::locate()?,
+            cancel: Arc::new(AtomicBool::new(false)),
+            sender,
+            context: eframe::egui::Context::default(),
+        };
+        deps::check_bundle(&worker)
+    }
+
     pub fn locate() -> io::Result<Self> {
         let exe = std::env::current_exe()?;
         let portable = exe
