@@ -645,7 +645,11 @@ fn probe(w: &Worker, path: &Path, t: &Tool, cwd: &Path) -> super::Result<()> {
     if t.file.starts_with("ff") {
         cmd.arg("-version");
     } else {
-        cmd.args(["--ignore-config", "--no-plugin-dirs", "--version"]);
+        if t.file == "deno.exe" {
+            cmd.arg("--version");
+        } else {
+            cmd.args(["--ignore-config", "--no-plugin-dirs", "--version"]);
+        }
     }
     let mut matches = false;
     run_process(cmd, &w.cancel, Some(Duration::from_secs(22)), |line| {
