@@ -1,6 +1,6 @@
 # YouTube Portable
 
-[English](README.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [Contribuer](CONTRIBUTING.md#contribuer) · [Composants tiers](licences/COMPOSANTS.md#installation-fr)
+[English](README.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [Contribuer](https://github.com/juristique-labs/youtube-portable/blob/v1.0.6/CONTRIBUTING.md#contribuer) · [Composants tiers](licences/COMPOSANTS.md#installation-fr)
 
 YouTube Portable 1.0.6 est une application Windows x64 en français, anglais, espagnol et chinois simplifié qui permet d’enregistrer des vidéos YouTube individuelles dont le téléchargement est autorisé. Le projet est publié sous la marque [Juristique®](https://www.juristique.org) et développé au sein de [Juristique Labs](https://github.com/juristique-labs).
 
@@ -65,11 +65,11 @@ Pour déplacer l’application, conservez le dossier `outils` à côté de l’e
 
 Le sélecteur en haut à droite permet de passer du **Français** à **English**. Le dossier, la langue et la résolution sont mémorisés dans `preferences.json` à côté de l’exécutable. Chaque lancement commence en MP4, même si vous aviez sélectionné un autre format lors de la session précédente. L’analyse transmet l’identifiant de la vidéo à YouTube pour récupérer ses caractéristiques et sa miniature.  Les playlists, les directs en cours et les vidéos exigeant une connexion sortent du périmètre pris en charge.
 
-Voir la [procédure de création des deux paquets Windows](CONTRIBUTING.md#windows-packages--distribution-windows).
+Voir la [procédure de création des deux paquets Windows](https://github.com/juristique-labs/youtube-portable/blob/v1.0.6/CONTRIBUTING.md#windows-packages--distribution-windows).
 
 ## Tests et contributions
 
-Les tests par défaut s’exécutent localement. Des tests facultatifs nécessitent des outils externes ou un accès au réseau. Le [guide de contribution](CONTRIBUTING.md#contribuer) décrit leurs conditions, le signalement des anomalies, les contrôles de qualité et la proposition de modifications.
+Les tests par défaut s’exécutent localement. Des tests facultatifs nécessitent des outils externes ou un accès au réseau. Le [guide de contribution](https://github.com/juristique-labs/youtube-portable/blob/v1.0.6/CONTRIBUTING.md#contribuer) décrit leurs conditions, le signalement des anomalies, les contrôles de qualité et la proposition de modifications.
 
 ## Licence
 

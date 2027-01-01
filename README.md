@@ -1,6 +1,6 @@
 # YouTube Portable
 
-[Lire en français](README.fr.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [Contributing](CONTRIBUTING.md) · [Third-party components](licences/COMPOSANTS.md)
+[Lire en français](README.fr.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [Contributing](https://github.com/juristique-labs/youtube-portable/blob/v1.0.6/CONTRIBUTING.md) · [Third-party components](licences/COMPOSANTS.md)
 
 YouTube Portable 1.0.6 is a Windows x64 desktop application for saving individual YouTube videos you are authorized to download. The interface is available in French, English, Spanish and Simplified Chinese. Published under the [Juristique®](https://www.juristique.org) brand and developed within [Juristique Labs](https://github.com/juristique-labs).
 
@@ -65,11 +65,11 @@ Keep the executable and `outils` together when moving the application. The Rust 
 
 The application stores your language, destination and resolution in `preferences.json` beside the executable. Each launch starts in standard MP4, regardless of the previous session’s format. It sends the video ID to YouTube for analysis and thumbnail retrieval.  Playlists, active live streams and videos requiring sign-in are outside the supported scope.
 
-See the [Windows packaging recipe](CONTRIBUTING.md#windows-packages--distribution-windows) for installer and portable builds.
+See the [Windows packaging recipe](https://github.com/juristique-labs/youtube-portable/blob/v1.0.6/CONTRIBUTING.md#windows-packages--distribution-windows) for installer and portable builds.
 
 ## Tests and contributions
 
-The default suite runs locally. Optional integration tests require external tools or network access. The [contribution guide](CONTRIBUTING.md#tests) describes the environment variables, authorized media and commands for each one. It also covers bug reports, formatting, security checks and pull requests.
+The default suite runs locally. Optional integration tests require external tools or network access. The [contribution guide](https://github.com/juristique-labs/youtube-portable/blob/v1.0.6/CONTRIBUTING.md#tests) describes the environment variables, authorized media and commands for each one. It also covers bug reports, formatting, security checks and pull requests.
 
 ## License
 
