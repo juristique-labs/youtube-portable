@@ -9,17 +9,17 @@ Unicode True
 !define PRODUCT "YouTube Portable"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\JuristiqueLabs.YouTubePortable"
 Name "${PRODUCT} ${VERSION}"
-OutFile "YouTube-Portable-${VERSION}-Setup-x64.exe"
+OutFile "YouTube-Portable-${VERSION}-Setup-x64-r2.exe"
 InstallDir "$LOCALAPPDATA\Programs\YouTube Portable"
 RequestExecutionLevel user
 SetCompressor zlib
 SetOverwrite on
 ShowInstDetails show
-VIProductVersion "${VERSION}.0"
+VIProductVersion "${VERSION}.2"
 VIAddVersionKey "ProductName" "${PRODUCT}"
 VIAddVersionKey "FileDescription" "${PRODUCT} Setup"
 VIAddVersionKey "CompanyName" "Juristique Labs"
-VIAddVersionKey "FileVersion" "${VERSION}"
+VIAddVersionKey "FileVersion" "${VERSION}-r2"
 VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 Pascal FROMAGER"
 !define MUI_ABORTWARNING
 !define MUI_COMPONENTSPAGE_NODESC
@@ -60,6 +60,7 @@ Section "$(Required)"
   SetOutPath "$INSTDIR"
   ClearErrors
   File /r "payload\*"
+  File "download.ico"
   IfFileExists "$INSTDIR\preferences.json" keepSettings
   StrCpy $0 "French"
   ${If} $LANGUAGE == ${LANG_ENGLISH}
@@ -85,14 +86,14 @@ Section "$(Required)"
     WriteRegStr HKCU "${KEY}" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
     WriteRegDWORD HKCU "${KEY}" "NoModify" 1
     WriteRegDWORD HKCU "${KEY}" "NoRepair" 1
-    CreateShortCut "$SMPROGRAMS\YouTube Portable.lnk" "$INSTDIR\YouTube-Portable.exe"
+    CreateShortCut "$SMPROGRAMS\YouTube Portable.lnk" "$INSTDIR\YouTube-Portable.exe" "" "$INSTDIR\download.ico" 0
   ${Else}
-    CreateShortCut "$INSTDIR\Menu.lnk" "$INSTDIR\YouTube-Portable.exe"
+    CreateShortCut "$INSTDIR\Menu.lnk" "$INSTDIR\YouTube-Portable.exe" "" "$INSTDIR\download.ico" 0
   ${EndIf}
 SectionEnd
 Section /o "$(DesktopLink)"
   ${If} $INSTDIR == "$LOCALAPPDATA\Programs\YouTube Portable"
-    CreateShortCut "$DESKTOP\YouTube Portable.lnk" "$INSTDIR\YouTube-Portable.exe"
+    CreateShortCut "$DESKTOP\YouTube Portable.lnk" "$INSTDIR\YouTube-Portable.exe" "" "$INSTDIR\download.ico" 0
   ${EndIf}
 SectionEnd
 
@@ -105,6 +106,7 @@ Section "Uninstall"
   ${Else}
     Delete "$INSTDIR\Menu.lnk"
   ${EndIf}
+  Delete "$INSTDIR\download.ico"
   !include "remove-files.nsh"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"

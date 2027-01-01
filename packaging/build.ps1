@@ -37,7 +37,7 @@ $remove+=foreach($d in Get-ChildItem $payload -Directory -Recurse | Sort-Object 
  'RMDir "$INSTDIR\'+[IO.Path]::GetRelativePath($payload,$d.FullName)+'"'
 }
 [IO.File]::WriteAllLines("$Staging\remove-files.nsh",[string[]]$remove)
-Copy-Item "$root\packaging\windows.nsi" $Staging
+Copy-Item "$root\packaging\windows.nsi","$root\packaging\download.ico" $Staging
 Push-Location $Staging
 try{
  & "$NSIS\makensis.exe" /INPUTCHARSET UTF8 /V2 "/DVERSION=$version" windows.nsi
